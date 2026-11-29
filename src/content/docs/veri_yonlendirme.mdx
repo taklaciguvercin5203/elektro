@@ -1,0 +1,210 @@
+---
+title: "Veri Yönlendirme: MUX, DEMUX, Encoder ve Decoder"
+description: "Multiplexer (MUX), demultiplexer (DEMUX), decoder ve encoder devrelerini örnekler ve doğruluk tabloları üzerinden tanıyalım."
+sidebar:
+  order: 7
+---
+
+import { Image } from 'astro:assets';
+
+
+# Multiplexer Nedir?
+Multiplexer (MUX), birden fazla veri girişinden birini seçim bitlerine göre seçip tek bir çıkışa aktaran elemandır.
+
+**Örnek**
+
+<Image
+  src= "/src/assets/7/multiplexer.png"
+  alt="Dört veri girişli ve tek çıkışlı multiplexer devresi"
+  quality="mid"
+  height={400}
+  width={400}
+/>
+
+Yukarıdaki devrede **A, B, C ve D olmak üzere dört adet 1 bit'lik veri girişi**, **S<sub>1</sub> ve S<sub>0</sub> olmak üzere iki seçim biti** ve **bir adet 1 bit'lik çıkış** bulunuyor.
+
+Giriş bitlerinin sırasıyla A, B, C ve D için **1, 0, 1, 0** olduğunu düşünelim.
+
+Seçim bitleri (S<sub>1</sub> S<sub>0</sub>) iki bit olduğu için dört farklı girişten birini seçebiliriz:
+
+|Giriş Pini(A,B,C,D)|Seçim Bitleri (S<sub>1</sub>S<sub>0</sub>)|Çıktı|
+|-----|-----|-----|
+|**A=1, B=0, C=1, D=0**|**00 (A)**|**1**|
+|**A=1, B=0, C=1, D=0**|**01 (B)**|***0***|
+|**A=1, B=0, C=1, D=0**|**10 (C)**|**1**|
+|**A=1, B=0, C=1, D=0**|**11 (D)**|**0**|
+
+Burada dört farklı seçim durumu var; ancak MUX her durumda yalnızca **tek bir çıkış biti** üretir.
+
+Şimdi A, B, C, D ve iki seçim bitinin değişebildiğini düşünelim. Toplam 6 giriş biti olduğundan **2<sup>6</sup> = 64 farklı giriş kombinasyonu** vardır. Bu, 64 farklı çıkış olduğu anlamına gelmez; her kombinasyonda çıkış yine tek bittir.
+
+Doğruluk tablosunun bir kısmı şöyle görünür ("..." listenin devam ettiğini söyler):
+
+
+|A|B|C|D|Seçim Bitleri (S<sub>1</sub>S<sub>0</sub>)|Çıktı (X)|
+|-----|-----|-----|-----|-----|-----|
+|0|0|0|0|00|0|
+|0|0|0|0|01|0|
+|0|0|0|0|10|0|
+|0|0|0|0|11|0|
+|...|...|...|...|...|...|
+|1|0|0|1|00|1|
+|1|0|0|1|01|0|
+|1|0|0|1|10|0|
+|1|0|0|1|11|1|
+|...|...|...|...|...|...|
+|1|1|1|1|00|1|
+|1|1|1|1|01|1|
+|1|1|1|1|10|1|
+|1|1|1|1|11|1|
+
+Kısacası 4 girişli bir çoklayıcı (4x1 MUX) devresinde seçici uç (`S`) iki bitten (S<sub>1</sub> ve S<sub>0</sub>) oluşur ve çıkış denklemi şöyledir:
+
+**X(Çıktı) = (A × S<sub>1</sub>' × S<sub>0</sub>') + (B × S<sub>1</sub>' × S<sub>0</sub>) + (C × S<sub>1</sub> × S<sub>0</sub>') + (D × S<sub>1</sub> × S<sub>0</sub>)**
+
+Hadi bu satırda X'in kaç olduğuna bakalım:
+
+| A | B | C | D | S (S<sub>1</sub> S<sub>0</sub>) | X |
+|---|---|---|---|---|---|
+| 1 | 1 | 0 | 1 | 01 | **?** |
+
+Burada **S = 01** olduğu için **S<sub>1</sub> = 0** ve **S<sub>0</sub> = 1**'dir. Tümleyenlerini (değillerini) aldığımızda ise **S<sub>1</sub>' = 1** ve **S<sub>0</sub>' = 0** olur.
+
+Değerleri denklemde yerine koyalım (Buradaki `×` işlemi VE kapısını, `+` işlemi VEYA kapısını temsil eder):
+
+* **A:** 1 × 1 × 0 = **0**
+* **B:** 1 × 1 × 1 = **1**
+* **C:** 0 × 0 × 0 = **0**
+* **D:** 1 × 0 × 1 = **0**
+
+Sonuçları toplayalım (VEYA işlemine sokalım):
+
+**X = 0 + 1 + 0 + 0 = 1** olur.
+
+
+# Demultiplexer (DEMUX) Nedir?
+
+MUX'ta birden fazla girişten birini seçip tek çıkışa aktarıyorduk. DEMUX ise bunun tersine çalışır: **tek bir veri girişini, seçim bitlerinin gösterdiği çıkışa yönlendirir.**
+
+Bir kaynaktan gelen veriyi, seçim bitlerine göre farklı çıkışlara dağıtan bir kavşak gibi düşünebilirsin.
+
+<Image
+  src= "/src/assets/7/demux.png"
+  alt="Tek veri girişli ve dört çıkışlı demultiplexer devresi"
+  quality="mid"
+  height={400}
+  width={400}
+/>
+
+Bu örnekte bir veri girişi (`D`), iki seçim biti (S<sub>1</sub> ve S<sub>0</sub>) ve dört çıkış (`Y0-Y3`) var. Örneğin `D=1` ve S<sub>1</sub>S<sub>0</sub> = 10 ise veri `Y2` çıkışına gider; diğer çıkışlar `0` kalır.
+
+
+
+DEMUX'un doğruluk tablosunu şöyle gösterebiliriz:
+
+| D | S<sub>1</sub> | S<sub>0</sub> | Y0 | Y1 | Y2 | Y3 |Durum|
+|---|----|----|----|----|----|----|----|
+| **0** | X  | X  | 0  | 0  | 0  | 0  |D=0; seçimler önemsiz|
+| **1** | **0**  | **0**  | **1**  | 0  | 0  | 0  |**Y0** Seçildi|
+| **1** | **0**  | **1**  | 0  | **1**  | 0  | 0  |**Y1** Seçildi|
+| **1** | **1**  | **0**  | 0  | 0  | **1**  | 0  |**Y2** Seçildi|
+| **1** | **1**  | **1**  | 0  | 0  | 0  | **1**  |**Y3** Seçildi|
+
+Burada `X`, girişin hangi değerde olduğunun önemli olmadığını gösterir. `D=0` olduğunda seçim bitleri ne olursa olsun bütün çıkışlar `0` olur. `D=1` olduğunda ise seçim bitlerinin gösterdiği çıkış `1` olur.
+
+Decoder ile benzer görünebilirler: decoder, giriş koduna göre bir çıkışı etkinleştirir; DEMUX ise veri girişindeki değeri seçilen çıkışa taşır.
+
+
+# Decoder Nedir?
+
+Multiplexer'de birden fazla veri girişi arasından seçim bitleriyle birini seçiyorduk. Decoder'da ise ikili giriş kodu, birden fazla çıkıştan hangisinin etkinleşeceğini belirler.
+
+<Image
+  src= "/src/assets/7/decoder.png"
+  alt="Kontrol ve üç seçim biti olan decoder devresi"
+  quality="mid"
+  height={400}
+  width={400}
+/>
+
+Buradaki **Kontrol (Enable)** biti decoder'ın çalışıp çalışmayacağını belirliyor. Kısacası ana şalter diyebiliriz. Bu örnekte kontrol biti `0` olduğunda decoder devre dışı kalıyor; seçim girişlerinin değeri önemli olmuyor:
+
+<Image
+  src= "/src/assets/7/decoder_control_key_off.png"
+  alt="Kontrol biti kapalıyken decoder çıkışları"
+  quality="mid"
+  height={400}
+  width={400}
+/>
+
+Şimdi şalteri açalım ve seçim bitlerini değiştirmeyi deneyelim. Seçim bitleri şu an `000`; bu durumda ilk çıkış (`Y0`) etkinleşiyor:
+
+<Image
+  src= "/src/assets/7/decoder1.png"
+  alt="Seçim bitleri 101 iken decoder'ın Y5 çıkışını etkinleştirmesi"
+  quality="mid"
+  height={400}
+  width={400}
+/>
+
+Seçim bitleri `101` olduğunda `Y5` çıkışı etkinleşiyor (çıkışları 1'den sayarsak altıncı çıkış).
+
+Yukarıdaki örneği tabloda göstermek istesek şu şekilde olur:
+
+***Kontrol=E&nbsp;Seçim=S,&nbsp;Çıkış=Y***
+
+**X=Önemsiz**
+
+
+|E|S<sub>2</sub>|S<sub>1</sub>|S<sub>0</sub>|Y<sub>0</sub>|Y<sub>1</sub>|Y<sub>2</sub>|Y<sub>3</sub>|Y<sub>4</sub>|Y<sub>5</sub>|Y<sub>6</sub>|Y<sub>7</sub>|Durum|
+|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|----|-----|-----|
+|**0**|**X**|**X**|**X**|0|0|0|0|0|0|0|0|Devre kapalı; seçim girişleri önemsiz|
+|1|**0**|**0**|**0**|**1**|0|0|0|0|0|0|0|**Y<sub>0</sub>** Seçildi|
+|1|**0**|**0**|**1**|0|**1**|0|0|0|0|0|0|**Y<sub>1</sub>** Seçildi|
+|1|**0**|**1**|**0**|0|0|**1**|0|0|0|0|0|**Y<sub>2</sub>** Seçildi|
+|1|**0**|**1**|**1**|0|0|0|**1**|0|0|0|0|**Y<sub>3</sub>** Seçildi|
+|1|**1**|**0**|**0**|0|0|0|0|**1**|0|0|0|**Y<sub>4</sub>** Seçildi|
+|1|**1**|**0**|**1**|0|0|0|0|0|**1**|0|0|**Y<sub>5</sub>** Seçildi|
+|1|**1**|**1**|**0**|0|0|0|0|0|0|**1**|0|**Y<sub>6</sub>** Seçildi|
+|1|**1**|**1**|**1**|0|0|0|0|0|0|0|**1**|**Y<sub>7</sub>** Seçildi|
+
+# Encoder Nedir?
+
+Decoder'ı anladık; peki encoder ne yapıyor? Bir kilidin anahtarını düşünelim: Anahtarın üzerindeki biçim, kilidin hangi kombinasyonda açılacağını belirler. Dijital elektronikte encoder da etkin olan girişi bir ikili koda dönüştürür.
+
+Yani encoder, decoder'ın ters yönünde çalışır: Decoder ikili koddan bir çıkışı seçerken encoder etkin girişi ikili kod olarak ifade eder.
+
+<Image
+  src= "/src/assets/7/encoder.png"
+  alt="Girişlerin hiçbiri etkin değilken priority encoder"
+  quality="mid"
+  height={400}
+  width={400}
+/>
+
+Girişlerden birini etkinleştirdiğinizde encoder, hangi girişin etkin olduğunu bir ikili kod olarak çıkışa verir. Bu çizimde gösterilen bileşende hiçbir giriş etkin değilken **Enable Out (EO) = 1**, **Group Signal (GS) = 0** oluyor. EO, encoder'ları arka arkaya bağlamak (kaskadlamak) için kullanılıyor.
+
+
+<Image
+  src= "/src/assets/7/encoder1.png"
+  alt="Bir giriş etkin olduğunda encoder'ın ürettiği kod ve durum sinyalleri"
+  quality="mid"
+  height={400}
+  width={400}
+/>
+
+En az bir giriş etkin olduğunda, bu bileşende EO `0` ve GS `1` oluyor. GS, en az bir girişin etkin olduğunu ve çıkışta geçerli bir kod bulunduğunu bildiriyor. Pinlerin bu seviyeleri kullanılan encoder bileşenine göre değişebilir.
+
+<Image
+  src= "/src/assets/7/encoder2.png"
+  alt="Birden fazla giriş etkin olduğunda öncelikli girişin kodlanması"
+  quality="mid"
+  height={400}
+  width={400}
+/>
+
+Şimdi hem 6. hem de 15. giriş etkin; encoder önceliği yüksek olan girişi seçiyor. Standart encoder'da birden fazla giriş aynı anda etkin olduğunda hangi kodun üretileceği belirsizleşebilir. Bunu önlemek için Priority Encoder'a bir öncelik kuralı eklenir. Bu yüzden sayısal elektronikte çoğu zaman priority encoder kullanacağız.
+
+Gerçek dünyada mekanik butonlara basılırken veya sensörlerden veri okunurken iki sinyalin neredeyse aynı anda gelme ihtimali vardır. Priority Encoder, böyle bir durumda önceliği yüksek olan girişin kodunu iletir.
+
+Encoder'ın girişinde aynı anda yalnızca tek bir bitin `1` olacağı garanti ediliyorsa standart encoder yeterli olabilir. Tasarıma bağlı olarak daha az mantık elemanı gerektirebilir; birden fazla girişin aynı anda etkin olabildiği durumlarda ise priority encoder bu çakışmayı yönetir.
