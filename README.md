@@ -10,5 +10,6 @@ Buradaki temel amaç; karmaşık fiziksel/mühendislik kavramlarını benzetmele
 | **04-05** | **Mantık Kapıları ve Karar Veren Devreler**  | [Oku](https://taklaciguvercin5203.github.io/elektro/mantik_kapilari/) |
 | **06** | **Sayısal Mantık Tasarımı**  | [Oku](https://taklaciguvercin5203.github.io/elektro/sayisal_tasarim/) |
 | **07** | **Mantıksal İşlemler**  | [Oku](https://taklaciguvercin5203.github.io/elektro/mantiksal_islemler/) |
+| **08** | **Veri Yönlendirme**  | [Oku](https://taklaciguvercin5203.github.io/elektro/veri_yonlendirme/) |
 
 *(Her hafta yeni bir konu eklenecektir.)*
