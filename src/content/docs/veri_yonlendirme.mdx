@@ -6,7 +6,14 @@ sidebar:
 ---
 
 import { Image } from 'astro:assets';
-
+import i1 from '/src/assets/7/multiplexer.png';
+import i2 from '/src/assets/7/demux.png';
+import i3 from '/src/assets/7/decoder.png';
+import i4 from '/src/assets/7/decoder_control_key_off.png';
+import i5 from '/src/assets/7/decoder1.png';
+import i6 from '/src/assets/7/encoder.png';
+import i7 from '/src/assets/7/encoder1.png';
+import i8 from '/src/assets/7/encoder2.png';
 
 # Multiplexer Nedir?
 Multiplexer (MUX), birden fazla veri girişinden birini seçim bitlerine göre seçip tek bir çıkışa aktaran elemandır.
@@ -14,7 +21,7 @@ Multiplexer (MUX), birden fazla veri girişinden birini seçim bitlerine göre s
 **Örnek**
 
 <Image
-  src= "/src/assets/7/multiplexer.png"
+  src={i1}
   alt="Dört veri girişli ve tek çıkışlı multiplexer devresi"
   quality="mid"
   height={400}
@@ -89,7 +96,7 @@ MUX'ta birden fazla girişten birini seçip tek çıkışa aktarıyorduk. DEMUX 
 Bir kaynaktan gelen veriyi, seçim bitlerine göre farklı çıkışlara dağıtan bir kavşak gibi düşünebilirsin.
 
 <Image
-  src= "/src/assets/7/demux.png"
+  src={i2}
   alt="Tek veri girişli ve dört çıkışlı demultiplexer devresi"
   quality="mid"
   height={400}
@@ -120,7 +127,7 @@ Decoder ile benzer görünebilirler: decoder, giriş koduna göre bir çıkış�
 Multiplexer'de birden fazla veri girişi arasından seçim bitleriyle birini seçiyorduk. Decoder'da ise ikili giriş kodu, birden fazla çıkıştan hangisinin etkinleşeceğini belirler.
 
 <Image
-  src= "/src/assets/7/decoder.png"
+  src={i3}
   alt="Kontrol ve üç seçim biti olan decoder devresi"
   quality="mid"
   height={400}
@@ -130,7 +137,7 @@ Multiplexer'de birden fazla veri girişi arasından seçim bitleriyle birini se�
 Buradaki **Kontrol (Enable)** biti decoder'ın çalışıp çalışmayacağını belirliyor. Kısacası ana şalter diyebiliriz. Bu örnekte kontrol biti `0` olduğunda decoder devre dışı kalıyor; seçim girişlerinin değeri önemli olmuyor:
 
 <Image
-  src= "/src/assets/7/decoder_control_key_off.png"
+  src={i4}
   alt="Kontrol biti kapalıyken decoder çıkışları"
   quality="mid"
   height={400}
@@ -140,7 +147,7 @@ Buradaki **Kontrol (Enable)** biti decoder'ın çalışıp çalışmayacağını
 Şimdi şalteri açalım ve seçim bitlerini değiştirmeyi deneyelim. Seçim bitleri şu an `000`; bu durumda ilk çıkış (`Y0`) etkinleşiyor:
 
 <Image
-  src= "/src/assets/7/decoder1.png"
+  src={i5}
   alt="Seçim bitleri 101 iken decoder'ın Y5 çıkışını etkinleştirmesi"
   quality="mid"
   height={400}
@@ -175,7 +182,7 @@ Decoder'ı anladık; peki encoder ne yapıyor? Bir kilidin anahtarını düşün
 Yani encoder, decoder'ın ters yönünde çalışır: Decoder ikili koddan bir çıkışı seçerken encoder etkin girişi ikili kod olarak ifade eder.
 
 <Image
-  src= "/src/assets/7/encoder.png"
+  src={i6}
   alt="Girişlerin hiçbiri etkin değilken priority encoder"
   quality="mid"
   height={400}
@@ -186,7 +193,7 @@ Girişlerden birini etkinleştirdiğinizde encoder, hangi girişin etkin olduğu
 
 
 <Image
-  src= "/src/assets/7/encoder1.png"
+  src={i7}
   alt="Bir giriş etkin olduğunda encoder'ın ürettiği kod ve durum sinyalleri"
   quality="mid"
   height={400}
@@ -196,7 +203,7 @@ Girişlerden birini etkinleştirdiğinizde encoder, hangi girişin etkin olduğu
 En az bir giriş etkin olduğunda, bu bileşende EO `0` ve GS `1` oluyor. GS, en az bir girişin etkin olduğunu ve çıkışta geçerli bir kod bulunduğunu bildiriyor. Pinlerin bu seviyeleri kullanılan encoder bileşenine göre değişebilir.
 
 <Image
-  src= "/src/assets/7/encoder2.png"
+  src={i8}
   alt="Birden fazla giriş etkin olduğunda öncelikli girişin kodlanması"
   quality="mid"
   height={400}

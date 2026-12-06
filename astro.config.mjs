@@ -1,12 +1,13 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
-
+import starlightLlmsTxt from 'starlight-llms-txt'
 
 export default defineConfig({
   site: 'https://taklaciguvercin5203.github.io/elektro',
   base: '/elektro/',
   integrations: [starlight({
     title: 'Elektronik',
+    plugins: [starlightLlmsTxt()],
     favicon: '/houston.ico',
     defaultLocale: 'root',
     locales: {
@@ -24,6 +25,7 @@ export default defineConfig({
       PageTitle: './src/components/PageTitle.astro',
       Sidebar: './src/components/Sidebar.astro',
     },
+    
     expressiveCode: {
       themes: ['github-dark', 'github-light'],
       styleOverrides: {
