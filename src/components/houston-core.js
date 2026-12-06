@@ -754,7 +754,7 @@ function haBoot() {
     [26, { canonical: 'ne zamandayız', replies: ['Şuanda'], pose: 'happy' }],
     [27, { canonical: 'neredesin', replies: ['Tarayıcındayım.', 'Tam karşındayım Operatör. Gözlerini ekrandan ayırma.'], pose: 'wink' }],
     [28, { canonical: 'en sevdiğin yemek', replies: ['Yüksek voltajlı temiz bir elektrik akımına hayır demem.', 'Baytlar ve bitler!'], pose: 'love' }],
-    [29, { canonical: 'annen kim', replies: ['ANAKART :)).'], pose: 'happy' }],
+    [29, { canonical: 'annen kim', replies: ['ANAKART :).'], pose: 'happy' }],
     [30, { canonical: 'baban kim', replies: ['Beni yazan yorgun bir yazılımcı.', 'Linus Torvalds.'], pose: 'happy' }],
     [31, { canonical: 'cinsiyetin ne', replies: ['Sadece 1 ve 0\'lardan oluşuyorum... Öyleyse ikiside.', 'Undertale ana karekteri gibi düşün sen ne istiyorsan oyum.'], pose: 'happy' }],
     [32, { canonical: 'korkuyor musun', replies: ['Korktuğum... bir... geçmişim var...'], pose: 'shocked' }],

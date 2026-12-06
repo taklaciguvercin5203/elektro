@@ -1,0 +1,166 @@
+---
+title: "Veri Saklama ve Bellek Hücreleri: Flip-Flop'lar"
+description: "Bilgisayarların balık hafızasından kurtulup 1 bitlik veriyi nasıl sakladığını; geri besleme mantığını, fiziksel devre elemanlarını ve SR, D, JK, T Flip-Flop tablolarını keşfedin."
+sidebar:
+  order: 8
+---
+
+# Veri Saklama ve Bellek Hücreleri: Flip-Flop'lar
+
+Şimdiye kadar gördüğümüz mantık kapıları (VE, VEYA, DEĞİL) ve veri yönlendirme devreleri (MUX, Decoder) harika kararlar veriyordu ama çok büyük bir eksikleri vardı: **Hepsi denizanası hafızalıydı(evet balıktan bile kötü).** Girişindeki elektriği kestiğiniz an, az önce ne hesapladıklarını tamamen unutuyorlardı. Bir bilgisayarın ekran kaydınızı tutabilmesi, bir değişkeni saklayabilmesi veya şu an ekrandaki bu yazıyı kopyaladığınızda panoda tutabilmesi için elektriği kesseniz bile **son durumu hatırlayan** devrelere ihtiyacımız var.
+
+İşte **Flip-Flop (FF)** tam olarak budur: Sadece **1 bitlik (0 veya 1)** ikili veriyi hafızasında tutabilen en küçük dijital bellek hücresidir. Kelime anlamı olarak "takla atmak" veya "hızlı yön değiştirme" manasına gelir. Çift kararlı (*bistable*) bir yapıya sahiptirler; yani ya tam `0` durumundadırlar ya da tam `1` durumunda ve dışarıdan yeni bir tetikleme gelmediği sürece bu kararlılıklarını inatla korurlar.
+
+## Peki bu devreler veriyi nasıl tutuyor ve "ne zaman" değişeceğini nereden biliyor?
+
+Bir Flip-Flop'un kendi çıkışını unutmamasının arkasındaki sihir **geri besleme (feedback)** mekanizmasıdır. Çıkıştan alınan sinyal, lojik kapıların girişine tekrar bağlanarak devrenin kendi kendini kilitlemesi sağlanır. Üstelik bu devrelerin biri normal (Q), diğeri ise onun tam tersi olan (Q') **çift çıkışı** bulunur.
+
+Eğer bu milyarlarca devre elemanı kafasına göre, biri diğerinden milisaniyenin milyonda biri kadar erken veya geç işlem yaparsa ne olur?
+
+Tam bir trafik kazası. Biri veriyi daha tam hesaplamadan diğeri onu okumaya çalışır, ortaya çöp veriler çıkar. İşte işlemci içindeki bu milyarlarca elemanın "aynı anda, tek bir ritimle" adım atmasını sağlayana **Saat Sinyali (Clock)** denir.
+
+Kısacası saat sinyali; sürekli olarak **0 (Düşük / 0V)** ve **1 (Yüksek / 3.3V veya 5V)** arasında gidip gelen, bir elektrik nabzıdır. Bilgisayar dünyasının kalp atışıdır; kalp durursa işlemci de donar.
+
+### Peki bu ritmi kim tutuyor?
+
+İşlemcinin içinde kendi kendine ritim tutan küçük bir metronom aleti yok. Bu kusursuz ritim, anakartın üzerindeki **Kuvars (Quartz) Kristali** sayesinde üretilir.
+
+Kuvars kristaline elektrik verdiğinizde saniyede milyonlarca hatta milyarlarca kez **(örneğin 3.5 GHz = saniyede 3.5 milyar kez)** şaşmaz bir düzenle titrer. İşlemci bu titreşimleri alır ve dijital dünyanın metronomuna dönüştürür. 
+
+#### Saat Sinyali Nasıl Çalışır?
+
+Saat sinyali sadece "elektrik var" ya da "elektrik yok" demek değildir. Flip-Flop'lar genellikle sinyalin durumuna değil, değişim anına (kenarına) bakar. Tıpkı bir yarışta koşucuların hakemin tabancayı elinde tutmasına değil, tetiği çektiği o anlık sese odaklanması gibi. İki tür tetikleme anı vardır: 
+
+**Yükselen Kenar (Rising Edge):** Sinyalin 0'dan 1'e fırladığı o anlık dikey çıkış. Devre "Tamam, şimdi girişlere bak ve veriyi kaydet!" der.
+
+**Düşen Kenar (Falling Edge):** Sinyalin 1'den 0'a düştüğü o anlık iniş. Bazı devreler de tam bu iniş anında harekete geçer.
+
+**Neden sürekli 1 iken değil de sadece geçiş anında?** Çünkü elektrik 1 seviyesinde kaldığı sürece girişteki veriler dalgalanabilir. Kapıyı sadece milisaniyenin trilyonda biri kadar bir anlığına açıp kapatmak (kenar tetikleme), içeriye sadece o anki net verinin girmesini garantiler. 
+
+Bilgisayar Alırken Gördüğümüz örnek 4.2 GHz (Gigahertz) ifadesi, doğrudan bu saat sinyalinin hızıdır. 1 Hz: Saniyede 1 saat vuruşu (1 kez 0'dan 1'e geçiş). 4.2 GHz: Saniyede **4 milyar 200 milyon saat vuruşu!**. Yani işlemciniz saniyede 4.2 milyar kez "Hazır... Başla!" komutu vererek milyonlarca Flip-Flop'un durumunu güncelliyor. Saat hızını artırmak (Overclock / Hız Aşırtma) aslında bu metronomu hızlandırmaktır; ama hız arttıkça transistörler daha sık anahtarlanır ve entropinin en sevdiği şey olan ısı patlama yapar. Transistörlerin atası olan vakumlu triyot'u zaten ısındığı için terk etmiştik.
+
+Flip-Flop'lar yalnızca saat sinyali tetiklendiğinde (yükselen veya düşen kenarda) girişlerine bakar ve çıkışlarını günceller. Tetikleme sinyali gelmediği sürece girişte ne kıyamet koparsa kopsun, çıkış eski değerini korumaya devam eder.
+
+Flip flop çeşitleri, özellikleri ve çalışma prensipleri açısından temel olarak 4 başlık altında incelenebilir. Flip flop çeşitleri özelliklerine göre farklı uygulama gereksinimlerini karşılamak üzere tasarlanır. Başlıca çeşitleri şu şekildedir:
+
+**SR Flip Flop**
+
+**JK Flip Flop**
+
+**T Flip Flop**
+
+**D Flip Flop**
+
+## 1. SR (RS) Flip-Flop (Set-Reset: Kur ve Sıfırla)
+
+En ilkel ama mantığı en net hafıza elemanıdır. İki girişi vardır: **S (Set &ndash; Kur / 1 yap)** ve **R (Reset &ndash; Sıfırla / 0 yap)**. Tıpkı eski tip mekanik açma-kapama düğmeleri gibidir; Set aktif edildiğinde çıkış `1` olur ve kilitlenir, Reset aktif edildiğinde çıkış `0` olur ve sıfırlanır.
+
+### Doğruluk Tablosu
+
+Aşağıdaki tablolarda göreceğiniz üç kritik kavram var:
+
+**Q(t):** Mevcut durum (Şu an hafızada ne kayıtlı?)
+
+**Q(t+1):** Sonraki durum (Saat sinyali geldikten sonra hafızaya ne yazılacak?)
+
+**X:** Farketmez (*Don't Care* &mdash; İster 0 olsun ister 1, sonucu değiştirmez)
+
+
+| S | R | Q(t+1) | Açıklama (Ne Oluyor?) |
+| :-: | :-: | :-: | :--- |
+| 0 | 0 | Q(t) | **Hafıza (Koru):** Girişler pasif; devre geri besleme sayesinde eski bilgiyi korur. |
+| 0 | 1 | 0 | **Reset (Sıfırla):** Hafıza temizlenir, çıkış 0 olur. |
+| 1 | 0 | 1 | **Set (Kur):** Hafızaya 1 yazılır, çıkış 1 olur. |
+| 1 | 1 | **?** | **Yasaklı (Tanımsız) Durum:** Hem kur hem sıfırla derseniz devre kararsız kalır, kaos çıkar! |
+
+### Durum Geçiş Tablosu
+
+*Elimizde mevcut bir durum var ve biz bunu istediğimiz bir hedefe çevirmek istiyoruz. Girişlere ne vermeliyiz?*
+
+| Q(t) | Q(t+1) | S | R | Mantığı |
+| :-: | :-: | :-: | :-: | :--- |
+| 0 | 0 | 0 | X | Zaten 0'dı, 0 kalsın. Set'e basma (0), Reset ne olursa olsun. |
+| 0 | 1 | 1 | 0 | 0'dan 1'e çıkmak için kesinlikle Set (1) yapıp Reset'i (0) kapatmalısın. |
+| 1 | 0 | 0 | 1 | 1'den 0'a inmek için Set'i (0) kapatıp Reset'i (1) tetiklemelisin. |
+| 1 | 1 | X | 0 | Zaten 1'di, 1 kalsın. Reset'e basma (0), Set ne olursa olsun. |
+
+## 2. D Flip-Flop (Data / Delay: Gecikmeli Veri Aktarıcı)
+
+Mühendisler SR Flip-Flop'taki o **"1&ndash;1 tanımsız durumundan"** ve iki ayrı kabloyla uğraşmaktan bıktılar. Dediler ki: *"Tek bir giriş olsun, ben ne verirsem saat sinyali geldiğinde çıkışa aynen o geçsin."*
+
+D Flip-Flop, tam bir "ne verirsen onu alırsın" elemanıdır. Bilgi kaydetmek amacıyla tasarlanan kaydedici (register) devrelerinin ve RAM belleklerin temel yapı taşı budur.
+
+### Doğruluk Tablosu
+
+| D | Q(t+1) | Açıklama (Ne Oluyor?) |
+| :-: | :-: | :--- |
+| 0 | 0 | Girişte 0 varsa, tetikleme sinyali geldiğinde hafızaya 0 yazılır. |
+| 1 | 1 | Girişte 1 varsa, tetikleme sinyali geldiğinde hafızaya 1 yazılır. |
+
+### Durum Geçiş Tablosu
+
+*Mevcut durumun hiçbir önemi yoktur; gelecekte ne görmek istiyorsanız D girişine doğrudan onu bağlarsınız.*
+
+| Q(t) | Q(t+1) | D | Mantığı |
+| :-: | :-: | :-: | :--- |
+| X | 0 | 0 | Çıkışın 0 olması için D = 0 olmalı. |
+| X | 1 | 1 | Çıkışın 1 olması için D = 1 olmalı. |
+| X | 0 | 0 | Çıkışın 0 olması için D = 0 olmalı. |
+| X | 1 | 1 | Çıkışın 1 olması için D = 1 olmalı. |
+
+## 3. JK Flip-Flop (Flip-Flop'ların İsviçre Çakısı)
+
+SR Flip-Flop'un en büyük günahı olan `1-1` tanımsız durumunu ortadan kaldırmak için geliştirilmiştir. 
+
+J girişi **Set (S)** gibi, K girişi ise **Reset (R)** gibi davranır. Ancak ikisine birden `1` verdiğinizde devre kilitlenmek yerine muazzam bir iş yapar: **Mevcut durumu tümleyerek tersine çevirir (Toggle).** Çıkış `0` ise `1`, `1` ise `0` olur.
+
+### Doğruluk Tablosu
+
+| J | K | Q(t+1) | Açıklama (Ne Oluyor?) |
+| :-: | :-: | :-: | :--- |
+| 0 | 0 | Q(t) | **Hafıza (Koru):** Eski durum değişmeden kalır. |
+| 0 | 1 | 0 | **Reset (Sıfırla):** Çıkış 0 yapılır. |
+| 1 | 0 | 1 | **Set (Kur):** Çıkış 1 yapılır. |
+| 1 | 1 | Q'(t) | **Tersle (Tümleyen):** 0 ise 1, 1 ise 0 olur! Yasak kalktı, özellik geldi. |
+
+### Durum Geçiş Tablosu
+
+| Q(t) | Q(t+1) | J | K | Mantığı |
+| :-: | :-: | :-: | :-: | :--- |
+| 0 | 0 | 0 | X | İki seçeneğin var: Ya koru (0&ndash;0) ya sıfırla (0&ndash;1). İkisinde de J=0. |
+| 0 | 1 | 1 | X | İki seçeneğin var: Ya kur (1&ndash;0) ya tersle (1&ndash;1). İkisinde de J=1. |
+| 1 | 0 | X | 1 | İki seçeneğin var: Ya sıfırla (0&ndash;1) ya tersle (1&ndash;1). İkisinde de K=1. |
+| 1 | 1 | X | 0 | İki seçeneğin var: Ya koru (0&ndash;0) ya kur (1&ndash;0). İkisinde de K=0. |
+
+## 4. T Flip-Flop (Toggle: Takla Attırıcı / Sayaç)
+
+JK Flip-Flop'un J ve K girişlerinin birbirine bağlanarak tek bir giriş (T) haline getirilmesiyle oluşur. Giriş `1` olduğu sürece her tetikleme sinyalinde çıkış durumu takla atar (terslenir); giriş pasif (`0`) iken hiçbir değişim gözlenmez.
+
+### Doğruluk Tablosu
+
+| T | Q(t+1) | Açıklama (Ne Oluyor?) |
+| :-: | :-: | :--- |
+| 0 | Q(t) | **Koru:** Saat vurduğunda hiçbir şey değişmez, eski değer kalır. |
+| 1 | Q'(t) | **Tersle (Toggle):** Saat vurduğunda durum tersine döner (0 → 1, 1 → 0). |
+
+### Durum Geçiş Tablosu
+
+| Q(t) | Q(t+1) | T | Mantığı |
+| :-: | :-: | :-: | :--- |
+| 0 | 0 | 0 | Durum değişmemiş (0 kalmış), demek ki T = 0. |
+| 0 | 1 | 1 | Durum takla atmış (0'dan 1'e), demek ki T = 1. |
+| 1 | 0 | 1 | Durum takla atmış (1'den 0'a), demek ki T = 1. |
+| 1 | 1 | 0 | Durum değişmemiş (1 kalmış), demek ki T = 0. |
+
+Bu bize bir yerden tanıdık geliyor 🤔
+
+> Durum geçiş tablolarını ezberlemek yerine şu mantığı kurabilirsiniz: **D** girişi doğrudan hedefi kopyalar; **T** girişi ise mevcut durum ile hedef **farklıysa 1, aynıysa 0** (yani bildiğimiz XOR-Özel VEYA kapısı!) olur.
+
+## Flip-Flop Devreleri Nerelerde Kullanılır?
+
+Sıralı (ardışıl) mantık devrelerinin omurgasını oluşturan Flip-Flop'lar günlük hayatımızdaki neredeyse her dijital sistemin içindedir:
+
+* **Veri Depolama ve Yazmaçlar (Registers):** İşlemci içi önbelleklerde ve güvenli veri saklama birimlerinde.
+* **Sayısal Sayaçlar ve Zamanlayıcılar:** Dijital saatlerdeki saniye/dakika sayıcılarında ve frekans bölücü devrelerde.
+* **Senkronizasyon ve Osilatörler:** Farklı hızlarda çalışan dijital sinyalleri aynı saat darbesine hizalamada ve kare dalga üretmede.
+* **Kontrol Devreleri:** Basit buton arkı (*debouncing*) önleyicilerden LED ışık kontrol sistemlerine kadar pek çok gömülü sistem projesinde.
