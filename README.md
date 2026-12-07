@@ -11,5 +11,6 @@ Buradaki temel amaç; karmaşık fiziksel/mühendislik kavramlarını benzetmele
 | **06** | **Sayısal Mantık Tasarımı**  | [Oku](https://taklaciguvercin5203.github.io/elektro/sayisal_tasarim/) |
 | **07** | **Mantıksal İşlemler**  | [Oku](https://taklaciguvercin5203.github.io/elektro/mantiksal_islemler/) |
 | **08** | **Veri Yönlendirme**  | [Oku](https://taklaciguvercin5203.github.io/elektro/veri_yonlendirme/) |
+| **09** | **Veri Saklama**  | [Oku](https://taklaciguvercin5203.github.io/elektro/veri_saklama/) |
 
 *(Her hafta yeni bir konu eklenecektir.)*
