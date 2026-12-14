@@ -92,16 +92,16 @@ h6 {
 /* ">" için */
 blockquote {
   margin: 1em 0;
-  padding: 0.5em 1em;
+  padding: 1em 1em;
   color: white;
-  background-color: black; /* Hafif gri arka plan */
+  background-color: rgb(64, 14, 131); /* Hafif gri arka plan */
   border-left: 0.25em solid #B0B0B0; /* Sol taraftaki mavi çizgi */
 }
 
 /* "` `" için  */
 code {
-  padding: 0.1em 0.3em;
-  margin: 0;
+  padding: 0.25em 0.35em;
+  margin: 2px;
   color: white;
   background-color: #f4f4f42c; /* Kod arkası hafif gri */
   border-radius: 3px;

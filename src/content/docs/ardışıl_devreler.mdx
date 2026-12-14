@@ -1,0 +1,399 @@
+---
+title: "Ardışıl Devreler: Flip-Flop Denklemleri ve FSM Tasarımı"
+description: "SR, D, JK ve T flip-flop denklemlerini Karnaugh haritalarıyla çıkarın; uyartım tabloları, senkron sayaç ve FSM tasarımını örneklerle öğrenin."
+sidebar:
+  order: 9
+---
+import { Aside, Steps } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+
+import i1 from '/src/assets/9/uygulama2_devre.png';
+
+
+Bir önceki bölümde Flip-Flop’ların ne işe yaradığını, veriyi nasıl "sakladığını" ve bir devrenin hafızasını nasıl oluşturduğunu gördük. Şimdi ise **bu devrelerin beynindeki matematik nasıl çalışıyor?** sorusunun cevabına ineceğiz.
+
+Bir dijital devre tasarımcısı olarak elimize kağıt kalemi alıp bir sayaç ya da işlemci register'ı tasarlamak istediğimizde, sadece tabloya bakarak kabloları birbirine bağlayamayız. Bize **Karakteristik Denklem** adı verilen, o Flip-Flop’un bir sonraki adımda (Q(n+1)) ne yapacağını söyleyen net bir Boole formülü gerekir.
+
+İşte bu formülleri ezberlemek yerine, mantık kapıları dersinden hatırlayacağınız en güçlü silahımızı, **Karnaugh Haritalarını (K-Map)** kullanacağız!
+
+> **Hatırlatma:**
+> * Q(n): Devrenin **şu anki** durumu (hafızadaki mevcut bit).
+> * Q(n+1): Saat (Clock) sinyali vurduktan **bir an sonraki** yeni durum.
+> * D: **Umursama (Don't Care)** hücresi. Bu hücre sadeleştirme sırasında `0` veya `1` kabul edilebilir. Buradaki D, D Flip-Flop'un veri girişini değil, umursama hücresini gösterir.
+
+---
+
+## 1. SR (Set-Reset) Flip-Flop
+
+SR Flip-Flop'ta elimizde üç değişken var: Dışarıdan gelen **S (Set)**, **R (Reset)** ve devrenin kendi hafızasında tuttuğu **Q (Mevcut Durum)**.
+
+Hatırlayalım: `S=1` ve `R=1` aynı anda verildiğinde devre "Hem yak hem söndür!" emri aldığı için tanımsız/yasaklı bir durum oluşuyordu. Bu yüzden doğruluk tablomuzda bu iki satırı **D (umursama / geçersiz durum)** olarak işaretliyoruz.
+
+### SR Karakteristik Tablosu
+
+| Mevcut Durum (Q) | S | R | Sonraki Durum (Q(n+1)) | Açıklama |
+| :---: | :---: | :---: | :---: | :--- |
+| 0 | 0 | 0 | **0** | Hafızayı Koru (Değişiklik Yok) |
+| 0 | 0 | 1 | **0** | Sıfırla (Reset) |
+| 0 | 1 | 0 | **1** | Kur (Set) |
+| 0 | 1 | 1 | **D** | **YASAKLI DURUM** |
+| 1 | 0 | 0 | **1** | Hafızayı Koru (Değişiklik Yok) |
+| 1 | 0 | 1 | **0** | Sıfırla (Reset) |
+| 1 | 1 | 0 | **1** | Kur (Set) |
+| 1 | 1 | 1 | **D** | **YASAKLI DURUM** |
+
+### SR Karnaugh Haritası
+
+Şimdi Q(n+1) sütunundaki `1` ve D değerlerini 3 değişkenli Karnaugh haritamıza yerleştirelim (satırda Q, sütunlarda Gray kodu sırasıyla SR yer alır):
+
+| Q &setminus; SR | `00` | `01` | `11` | `10` |
+| :---: | :---: | :---: | :---: | :---: |
+| **`0`** | 0 | 0 | **D** | **1** |
+| **`1`** | **1** | 0 | **D** | **1** |
+
+**Nasıl Grupluyoruz?**
+1. Sağdaki iki sütuna (`11` ve `10`) bakın: Burada iki tane `1` ve iki tane umursama hücresi (D) var. D hücrelerini `1` kabul edip **4'lü bir grup** yaparsak, Q ve R değişkenleri sadeleşir, geriye sadece **S** kalır!
+2. Alt satırdaki (`Q=1`) en sol (`00`) ve en sağ (`10`) hücreler haritanın kenarlarından birbirine komşudur (haritayı silindir gibi kıvırdığınızı düşünün). Bu iki `1`'i grupladığımızda ise **Q &middot; R'** terimini elde ederiz.
+
+**SR Karakteristik Denklemi:**
+Q(n+1) = S + (R' &middot; Q)
+
+---
+
+## 2. D (Data) Flip-Flop
+
+Girişte sadece tek bir kablo (D) ve içeride mevcut durum (Q) var.
+
+### D Karakteristik Tablosu
+
+| Mevcut Durum (Q) | D | Sonraki Durum (Q(n+1)) | Açıklama |
+| :---: | :---: | :---: | :--- |
+| 0 | 0 | **0** | Veri `0` geldi, `0` yaz |
+| 0 | 1 | **1** | Veri `1` geldi, `1` yaz |
+| 1 | 0 | **0** | Veri `0` geldi, `0` yaz |
+| 1 | 1 | **1** | Veri `1` geldi, `1` yaz |
+
+### D Karnaugh Haritası
+
+Elinde sadece 2 değişken (Q ve D) olduğu için 2x2'lik minik bir harita çiziyoruz:
+
+| Q &setminus; D | `0` | `1` |
+| :---: | :---: | :---: |
+| **`0`** | 0 | **1** |
+| **`1`** | 0 | **1** |
+
+**Nasıl Grupluyoruz?**
+Sağ sütundaki (`D=1`) iki adet `1`'i alt alta grupladığımızda, Q'nun `0` veya `1` olmasının hiçbir önemi kalmadığını görürüz. Q tamamen kaybolur!
+
+**D Karakteristik Denklemi:**
+Q(n+1) = D
+
+*"Geçmişte hafızada ne olduğu (`Q`) umrumda değil; saat sinyali vurduğu an girişte (`D`) ne varsa çıkışa (`Q(n+1)`) onu fırlatırım."* Resmen deklanşöre basıp fotoğraf çeker.
+
+---
+
+## 3. JK (j-input ve k-input) Flip-Flop
+
+Bu devre, SR Flip-Flop'taki yasaklı-tanımsız durumu **"Tersle (Toggle)"** komutuna dönüştürmüştü. Şimdi tablomuzda artık hiç belirsizlik yok; her ihtimal net!
+
+### JK Karakteristik Tablosu
+
+| Mevcut Durum (Q) | J | K | Sonraki Durum (Q(n+1)) | Açıklama |
+| :---: | :---: | :---: | :---: | :--- |
+| 0 | 0 | 0 | **0** | Hafızayı Koru |
+| 0 | 0 | 1 | **0** | Sıfırla (Reset) |
+| 0 | 1 | 0 | **1** | Kur (Set) |
+| 0 | 1 | 1 | **1** | **Tersle** (`0` idi, `1` oldu!) |
+| 1 | 0 | 0 | **1** | Hafızayı Koru |
+| 1 | 0 | 1 | **0** | Sıfırla (Reset) |
+| 1 | 1 | 0 | **1** | Kur (Set) |
+| 1 | 1 | 1 | **0** | **Tersle** (`1` idi, `0` oldu!) |
+
+### JK Karnaugh Haritası (Q(n+1) için)
+
+Şimdi bu 8 satırlık tabloyu 3 değişkenli Karnaugh haritamıza aktaralım:
+
+| Q &setminus; JK | `00` | `01` | `11` | `10` |
+| :---: | :---: | :---: | :---: | :---: |
+| **`0`** | 0 | 0 | **1** | **1** |
+| **`1`** | **1** | 0 | 0 | **1** |
+
+**Nasıl Grupluyoruz?**
+Bu haritada artık umursama hücresi (D) yok, bu yüzden elimizdeki `1`'leri ikili gruplar halinde eşleştireceğiz:
+1. Üst satırdaki (`Q=0`) sağdaki iki `1`'i (`11` ve `10` sütunları) yan yana gruplayalım: Burada Q=0 (Q') sabit ve J=1 sabit (K değişiyor). Elde edilen terim: **J &middot; Q'**.
+2. Alt satırdaki (`Q=1`) en sol (`00`) ve en sağ (`10`) köşelerdeki iki `1`'i silindir mantığıyla birleştirelim: Burada Q=1 (Q) sabit ve K=0 (K') sabit (J değişiyor). Elde edilen terim: **K' &middot; Q**.
+
+Q(n+1) = (J &middot; Q') + (K' &middot; Q)
+
+* Eğer hafıza şu an `0` ise (Q'=1), çıkışın `1` olması için sadece J'nin `1` olması yeterlidir (J &middot; Q').
+* Eğer hafıza şu an `1` ise (Q=1), çıkışın `1` kalmaya devam etmesi için K'nın sıfırlama yapmaması (K'=1) gerekir (K' &middot; Q).
+
+---
+
+## 4. T (Toggle) Flip-Flop
+
+JK Flip-Flop'un iki bacağını (J ve K) birbirine lehimleyip tek bir giriş haline getirdiğimizde **T Flip-Flop** elde ediyorduk. `T=0` iken duruyor, `T=1` iken mevcut durumunu takla attırıp tersine çeviriyordu.
+
+### T Karakteristik Tablosu
+
+| Mevcut Durum (Q) | T | Sonraki Durum (Q(n+1)) | Açıklama |
+| :---: | :---: | :---: | :--- |
+| 0 | 0 | **0** | Değişiklik Yok (`0` kaldı) |
+| 0 | 1 | **1** | Takla At (`0` &rarr; `1`) |
+| 1 | 0 | **1** | Değişiklik Yok (`1` kaldı) |
+| 1 | 1 | **0** | Takla At (`1` &rarr; `0`) |
+
+### T Karnaugh Haritası (Q(n+1) için)
+
+2 değişkenli (Q ve T) Karnaugh haritamızı çizdiğimizde karşımıza çok tanıdık bir desen çıkıyor:
+
+| Q &setminus; T | `0` | `1` |
+| :---: | :---: | :---: |
+| **`0`** | 0 | **1** |
+| **`1`** | **1** | 0 |
+
+**Nasıl Grupluyoruz?**
+Haritaya dikkatli bakın! `1`'ler çapraz duruyor! Karnaugh haritalarında çapraz gruplama **yapılamaz**. Bu yüzden her bir `1`'i tek başına almak zorundayız:
+* Sağ üstteki `1`: **Q' &middot; T**
+* Sol alttaki `1`: **Q &middot; T'**
+
+**T Karakteristik Denklemi:**
+Q(n+1) = (Q' &middot; T) + (Q &middot; T') = Q &oplus; T
+
+*"Çapraz duran `1`'ler dijital elektronikte her zaman tek bir kapıya işaret eder: **XOR (Özel VEYA)**!"* T Flip-Flop'un çalışma mantığı, mevcut durum (Q) ile girişin (T) XOR işlemine sokulmasından ibarettir. İkisi farklıysa sonuç `1`, aynıysa sonuç `0` olur.
+
+---
+
+## Özet
+
+Bir devre tasarlarken veya sınava girerken :) kullanacağımız altın formüller:
+
+| Tür | Denklem (Q(n+1)) | Türkçe |
+| :--- | :--- | :--- |
+| **SR** | **Q(n+1) = S + R'Q (Aynı anda Set ve Reset basılmamalı)** | Set varsa yak, Reset yoksa eskisini tut. |
+| **D** | Q(n+1) = D | Girişte ne varsa onu kopyala. |
+| **JK** | Q(n+1) = JQ' + K'Q | Sıfırsa(Q=0) J ile yak, birse(Q=1) K gelmedikçe söndürme. |
+| **T** | Q(n+1) = T &oplus; Q | `T=1` ise takla at (XOR), `0` ise koru. |
+
+
+Elimizde artık tüm Flip-Flop'ların karakterini çözen altın denklemler var. Ama gerçek dünyada bir mühendis masaya oturduğunda soru genelde tersten gelir:
+
+* **Karakteristik Denklem şunu sorar:** *"Girişlere `J=1, K=0` verirsem çıkış ne olur?"* (Bu **Analiz**dir.)
+* **Devre Tasarımı ise şunu sorar:** *"Ben devrenin şu anki `0` durumundan `1` durumuna geçmesini istiyorum; bunun için girişlere ne vermeliyim?"* (İşte bu **Sentez / Tasarım**dır!)
+
+Kısacası bir **ardışıl devre (sequential circuit)** —örneğin kendi kendine sayan bir sayaç, trafik lambası kontrolcüsü veya şifre algılayıcı— tasarlamak istiyorsak, elimizdeki tabloyu tersten okumamız gerekir. Bu tersine mühendislik tablosuna **Uyartım Tablosu (Excitation Table)** diyoruz.
+
+---
+
+### Uyartım Tablosu (Excitation Table)
+
+Bir Flip-Flop'un mevcut durumu `Q(n)` ile hedeflediğimiz bir sonraki durumu `Q(n+1)` arasında 4 farklı geçiş ihtimali vardır: `0 → 0`, `0 → 1`, `1 → 0` ve `1 → 1`.
+
+Sayısal tasarımda —özellikle sayaç ve durum makinelerinde— JK Flip-Flop kullanışlıdır. Uyartım tablosundaki **D (umursama)** hücreleri Karnaugh haritalarında gruplamayı kolaylaştırıp daha sade denklemler elde etmemizi sağlar.
+
+#### JK Flip-Flop Uyartım Tablosu
+
+| Mevcut Durum `Q(n)` | Hedef Durum `Q(n+1)` | J (Set) | K (Reset) | Açıklaması |
+| :---: | :---: | :---: | :---: | :--- |
+| **0** | **0** | **0** | **D** | Çıkış `0` kalmalı. Ya hafızayı koru (`00`) ya da sıfırla (`01`). `K` ne olursa olsun fark etmez! |
+| **0** | **1** | **1** | **D** | Çıkış `1` olmalı. Ya kur (`10`) ya da takla attır (`11`). `K` yine umrumuzda değil! |
+| **1** | **0** | **D** | **1** | Çıkış `0` olmalı. Ya sıfırla (`01`) ya da takla attır (`11`). Bu kez `J` umrumuzda değil! |
+| **1** | **1** | **D** | **0** | Çıkış `1` kalmalı. Ya hafızayı koru (`00`) ya da kur (`10`). `J` yine umrumuzda değil! |
+
+---
+
+### Ardışıl Devre Tasarımının 5 Önemli Adımı
+
+Hangi ardışıl devreyi tasarlarsak tasarlayalım izlediğimiz yol haritası hiç değişmez:
+
+<Steps>
+1. **Durum Diyagramını Çiz:** Devre hangi durumlardan geçecek, dışarıdan giriş gelince nereye atlayacak? Haritayı çıkar.
+2. **Flip-Flop Sayısını Belirle:** Elimizdeki toplam durum sayısını karşılayacak en küçük Flip-Flop sayısını `2^FF ≥ Durum Sayısı` formülüyle bul.
+3. **Durum Geçiş ve Uyartım Tablosunu Doldur:** Mevcut durumdan sonraki duruma geçmek için her Flip-Flop'un girişine (`J, K` vb.) ne verilmesi gerektiğini uyartım tablosuna bakarak yaz.
+4. **Karnaugh Haritalarını Çöz:** Her bir Flip-Flop girişi için ayrı Karnaugh haritası çiz ve en sade Boole denklemlerini çıkar.
+5. **Kabloları Bağla (Şema Çizimi):** Bulduğun denklemlere göre `AND`, `OR`, `NOT` kapılarını Flip-Flop girişlerine bağla ve tüm saat (`Clock`) uçlarını ortak bir sinyale birleştir.
+</Steps>
+
+---
+
+## Uygulama 1: 0'dan 3'e Sayan 2-Bitlik Senkron Sayaç
+
+Hemen pratiğe dökelim! Dışarıdan herhangi bir kontrol girişi olmayan, her saat darbesinde ikili sistemde **0 → 1 → 2 → 3 → 0** (`00 → 01 → 10 → 11 → 00`) şeklinde sayan bir devre tasarlayalım.
+
+### Adım 1 ve 2: Durumlar ve Flip-Flop Sayısı
+
+- Toplam **4 farklı durumumuz** var (`00`, `01`, `10`, `11`).
+- `2^FF ≥ 4` formülünden `FF = 2` adet JK Flip-Flop yeterli.
+- Yüksek değerlikli Flip-Flop çıkışına **A** (2<sup>1</sup>=2'ler basamağı), düşük değerlikli Flip-Flop çıkışına **B** (2<sup>0</sup>=1'ler basamağı) adını verelim.
+
+### Adım 3: Durum Geçiş ve Uyartım Tablosu
+
+Her satırda mevcut `(A, B)` ikilisinden sonraki `(A(n+1), B(n+1))` ikilisine geçmek için JK uyartım tablosunu kullanıyoruz:
+
+| A B | A(n+1) B(n+1) | J<sub>A</sub> | K<sub>A</sub> | J<sub>B</sub> | K<sub>B</sub> | Geçiş |
+| :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `0` `0` | `0` `1` | **0** | **D** | **1** | **D** | A: `0 → 0` (`0, D`), B: `0 → 1` (`1, D`) |
+| `0` `1` | `1` `0` | **1** | **D** | **D** | **1** | A: `0 → 1` (`1, D`), B: `1 → 0` (`D, 1`) |
+| `1` `0` | `1` `1` | **D** | **0** | **1** | **D** | A: `1 → 1` (`D, 0`), B: `0 → 1` (`1, D`) |
+| `1` `1` | `0` `0` | **D** | **1** | **D** | **1** | A: `1 → 0` (`D, 1`), B: `1 → 0` (`D, 1`) |
+
+### Adım 4: Karnaugh Haritaları ile Giriş Denklemleri
+
+Şimdi 4 giriş (J<sub>A</sub>, K<sub>A</sub>, J<sub>B</sub>, K<sub>B</sub>) için mevcut durumları (`A` satır, `B` sütun) eksen alarak 2 değişkenli Karnaugh haritalarını çizelim:
+
+**1. J<sub>A</sub> ve K<sub>A</sub> Haritaları:**
+
+**J<sub>A</sub> Haritası:**
+
+| `A \ B` | `0` | `1` |
+| :---: | :---: | :---: |
+| **`0`** | 0 | **1** |
+| **`1`** | D | **D** |
+
+**K<sub>A</sub> Haritası:**
+
+| `A \ B` | `0` | `1` |
+| :---: | :---: | :---: |
+| **`0`** | D | **D** |
+| **`1`** | 0 | **1** |
+
+ <Aside type="tip" title="Not">
+  Tamamen D'lerden oluşan bir grup yaparsak, 1 içermeyen hücreleri gereksiz yere gruplamış oluruz. Bu yüzden gruplarımızın en az bir `1` içermesine dikkat edeceğiz.
+</Aside>
+
+ Her iki haritada da sağ sütundaki (`B=1`) **`1` ve `D`** hücrelerini alt alta grupladığımızda `A` değişkeni sadeleşir:
+
+ **J<sub>A</sub>= B**
+
+ **K<sub>A</sub> = B**
+
+ ------
+
+**2. J<sub>B</sub> ve K<sub>B</sub> Haritaları:**
+
+**J<sub>B</sub> Haritası:**
+
+| `A \ B` | `0` | `1` |
+| :---: | :---: | :---: |
+| **`0`** | **1** | **D** |
+| **`1`** | **1** | **D** |
+
+**K<sub>B</sub> Haritası:**
+
+| `A \ B` | `0` | `1` |
+| :---: | :---: | :---: |
+| **`0`** | **D** | **1** |
+| **`1`** | **D** | **1** |
+
+İki haritada da `1`'lerin yanındaki D hücrelerini `1` kabul edip **4'lü gruplar** yapabiliriz! Haritanın tamamı kaplandığı için tüm değişkenler sadeleşir:
+
+**J<sub>B</sub> = 1**
+
+**K<sub>B</sub> = 1**
+
+### Adım 5: Devre Bağlantısı
+
+Ortaya çıkan sonuca bakın: **Tek bir mantık kapısına (`AND`, `OR`, `NOT`) bile ihtiyacımız kalmadı!**
+
+* **B Flip-Flop'u:** J<sub>B</sub> ve K<sub>B</sub> uçlarını doğrudan lojik `1`'e (`+5V`) bağlarız; her saat darbesinde takla atar (`0 → 1 → 0 → 1`).
+* **A Flip-Flop'u:** J<sub>A</sub> ve K<sub>A</sub> uçlarını doğrudan B Flip-Flop'unun çıkışına (Q<sub>B</sub>) bağlarız; sadece **B=1** olduğunda takla atar.
+
+---
+
+## Uygulama 2: Dış Girişli (`X`) Sonlu Durum Makinesi (FSM) Tasarımı
+
+Şimdi işi bir seviye yukarı taşıyalım: Devremiz sadece kendi kendine saymasın, dışarıdan gelen bir **`X` girişine** göre karar versin ve üstelik **kullanılmayan (artık) bir durumumuz** olsun!
+
+**Senaryomuz:**
+
+* Elimizde **3 aktif durum (state)** var: **S0 (`00`)**, **S1 (`01`)** ve **S2 (`10`)**.
+* Devre sıfırlandığında (`Reset`) **S0 (`00`)** durumundan başlar.
+* **Geçiş Kuralları:**
+  * `S0 (00)` iken: `X=0` gelirse `S1 (01)`'e, `X=1` gelirse `S2 (10)`'a git.
+  * `S1 (01)` iken: `X=0` gelirse koru (`S1`), `X=1` gelirse başa dön (`S0`).
+  * `S2 (10)` iken: `X=0` gelirse `S1 (01)`'e, `X=1` gelirse başa dön (`S0`).
+* **Kullanılmayan Durum (`S3 = 11`):** 3 durum için `2^FF ≥ 3` kuralından **2 Flip-Flop (`A` ve `B`)** kullanacağız. 2 bit ile 4 kombinasyon oluştuğu için `11` durumu boşa çıkar. Devre elektriksel bir parazit yüzünden yanlışlıkla `11` durumuna düşerse kilitlenmesin diye, `X` ne olursa olsun bir sonraki saat vuruşunda onu doğrudan **S0 (`00`)** durumuna yönlendiriyoruz.
+
+### Durum Geçiş ve Uyartım Tablosu
+
+Elimizde 3 giriş değişkeni (`X`, `A`, `B`) olduğu için tablomuz **2<sup>3</sup> = 8** satırdan oluşur:
+
+| **X** | **A B** | **A(n+1) B(n+1)** | J<sub>A</sub> | K<sub>A</sub> | J<sub>B</sub> | K<sub>B</sub> | Durum Geçişi |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `0` | `0` `0` (S0) | `0` `1` (S1) | **0** | **D** | **1** | **D** | **S0 → S1 --- `S0 (00)` iken: `X=0` gelirse `S1 (01)`'e** |
+| `0` | `0` `1` (S1) | `0` `1` (S1) | **0** | **D** | **D** | **0** | **S1 → S1 --- `S1 (01)` iken: `X=0` gelirse koru (`S1`)** |
+| `0` | `1` `0` (S2) | `0` `1` (S1) | **D** | **1** | **1** | **D** | **S2 → S1 --- `S2 (10)` iken: `X=0` gelirse `S1 (01)`'e** |
+| `0` | `1` `1` (S3) | `0` `0` (S0) | **D** | **1** | **D** | **1** | **S3 → S0 (Reset) --- Yanlışlıkla `11` durumuna düşerse kilitlenmesin diye S0 (`00`) durumuna yönlendiriyoruz**|
+| `1` | `0` `0` (S0) | `1` `0` (S2) | **1** | **D** | **0** | **D** | **S0 → S2 --- `S0 (00)` iken: `X=1` gelirse `S2 (10)`'a**|
+| `1` | `0` `1` (S1) | `0` `0` (S0) | **0** | **D** | **D** | **1** | **S1 → S0 --- `S1 (01)` iken: `X=1` gelirse başa dön (`S0`)**|
+| `1` | `1` `0` (S2) | `0` `0` (S0) | **D** | **1** | **0** | **D** | **S2 → S0 --- `S2 (10)` iken: `X=1` gelirse başa dön (`S0`)**|
+| `1` | `1` `1` (S3) | `0` `0` (S0) | **D** | **1** | **D** | **1** | **S3 → S0 (Reset) --- Yanlışlıkla `11` durumuna düşerse kilitlenmesin diye S0 (`00`) durumuna yönlendiriyoruz**|
+
+### 3 Değişkenli Karnaugh Haritaları (`X, A, B`)
+
+Satırlara **`X`**, sütunlara Gray Kodu sırasıyla **`AB`** (`00`, `01`, `11`, `10`) yerleştirerek 4 girişin denklemlerini bulalım:
+
+#### 1. J<sub>A</sub> Karnaugh Haritası
+
+| `X \ AB` | `00` | `01` | `11` | `10` |
+| :---: | :---: | :---: | :---: | :---: |
+| **`0`** | 0 | 0 | D | D |
+| **`1`** | **1** | 0 | D | **D** |
+
+Alt satırdaki (`X=1`) sol köşe (`00`) ile sağ köşedeki umursama hücresi (`10`) silindir mantığıyla birbirine komşudur. İkisini grupladığımızda `X=1` ve `B=0` (`B'`) sabit kalır:
+
+**J<sub>A</sub> = X · B'**
+
+#### 2. K<sub>A</sub> Karnaugh Haritası
+
+| `X \ AB` | `00` | `01` | `11` | `10` |
+| :---: | :---: | :---: | :---: | :---: |
+| **`0`** | **D** | **D** | **1** | **1** |
+| **`1`** | **D** | **D** | **1** | **1** |
+
+Haritadaki tüm hücreler ya `1` ya da D olduğu için 8'li bir grup yapılır ve bütün değişkenler elenir:
+
+**K<sub>A</sub> = 1**
+
+#### 3. J<sub>B</sub> Karnaugh Haritası
+
+| `X \ AB` | `00` | `01` | `11` | `10` |
+| :---: | :---: | :---: | :---: | :---: |
+| **`0`** | **1** | **D** | **D** | **1** |
+| **`1`** | 0 | D | D | 0 |
+
+ Üst satırın (`X=0`) tamamını 4'lü grup olarak aldığımızda `A` ve `B` tamamen sadeleşir:
+
+ **J<sub>B</sub> = X'**
+
+#### 4. K<sub>B</sub> Karnaugh Haritası
+
+| `X \ AB` | `00` | `01` | `11` | `10` |
+| :---: | :---: | :---: | :---: | :---: |
+| **`0`** | D | 0 | **1** | **D** |
+| **`1`** | **D** | **1** | **1** | **D** |
+
+Burada iki adet 4'lü grup yapabiliyoruz:
+1. Alt satırın (`X=1`) tamamı (`D, 1, 1, D`) → **`X`**
+2. Sağdaki iki sütunun (`11` ve `10`) tamamı (`1, D` ve `1, D`) → **`A`**
+
+İki grubu topladığımızda:
+**K<sub>B</sub> = X + A**
+
+-----
+
+#### İşte karşımızda kurduğumuz devre:
+
+**J<sub>A</sub>:&nbsp;XB'&ensp;K<sub>A</sub>:&nbsp;1 &ensp; J<sub>B</sub>:&nbsp;X' &ensp;K<sub>B</sub>:&nbsp;A+X**
+
+<Image 
+  src={i1} 
+  alt="Lojik Devre" 
+  quality="mid"
+  style={{ maxWidth: '600px', width: '100%', height: 'auto', loading:"lazy", borderRadius:'7px' }}
+/>
+
+> `X=0`, `AB=00` için denklemler sırasıyla `JA=0`, `KA=1`, `JB=1`, `KB=0` üretir; yani girişler `0110` olur. Uyartım tablosundaki bu geçiş için gereken değerler `0D1D`'dir. `KA` ve `KB` umursama hücreleri olduğundan, sadeleştirilmiş denklemler bunları sırasıyla `1` ve `0` seçmiştir.
+
+Umursama hücreleri devrede belirsiz veya yanıp sönen çıkışlar değildir. Denklemleri sadeleştirirken bu hücreler `0` ya da `1` seçilebilir; seçilen değerler devrenin gerçek girişlerini belirler.
+
