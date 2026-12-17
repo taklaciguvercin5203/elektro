@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# LLM Documentation
+# llms.txt: https://taklaciguvercin5203.github.io/elektro/llms.txt
+# llms-full.txt: https://taklaciguvercin5203.github.io/elektro/llms-full.txt
+# llms-small.txt: https://taklaciguvercin5203.github.io/elektro/llms-small.txt

@@ -5,6 +5,17 @@ import starlightLlmsTxt from 'starlight-llms-txt'
 export default defineConfig({
   site: 'https://taklaciguvercin5203.github.io/elektro',
   base: '/elektro/',
+  head: [
+  {
+    tag: 'link',
+    attrs: {
+      rel: 'alternate',
+      type: 'text/plain',
+      href: '/elektro/llms.txt',
+      title: 'llms.txt',
+    },
+  },
+],
   integrations: [starlight({
     title: 'Elektronik',
     plugins: [starlightLlmsTxt()],
