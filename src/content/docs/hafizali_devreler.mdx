@@ -1,0 +1,378 @@
+---
+title: "Desen Yakalama ve Asenkron Sayıcılar: Hafızalı Devreler"
+description: "Moore ve Mealy makineleri ile 110 desen yakalama devresi tasarımı, asenkron (ripple) sayıcılar ve XOR ile yön kontrolü."
+sidebar:
+  order: 10
+---
+
+import { Aside, Steps} from '@astrojs/starlight/components';
+import {Image} from 'astro:assets'
+import i1 from '/src/assets/11/finite_state_machine_moore_and_mealy.jpg';
+import i2 from '/src/assets/11/moore_type_110_sequence_detector.png';
+import i3 from '/src/assets/11/moore_type_110_sequence_detector_circuit.png';
+import i4 from '/src/assets/11/xor_buffer_and_inverter.png';
+import i5 from '/src/assets/11/ripple_counter_with_xor_buffer_and_inverter_c0_state0.png'
+import i6 from '/src/assets/11/ripple_counter_with_xor_buffer_and_inverter_c0_state3.png'
+import i7 from '/src/assets/11/ripple_counter_with_xor_buffer_and_inverter_c1_state7.png'
+import i8 from '/src/assets/11/ripple_counter_with_xor_buffer_and_inverter_c1_state4.png'
+import i9 from '/src/assets/11/synchronous_moore_type_110_sequence_detector_circuit.png'
+import i10 from '/src/assets/11/synchronous_moore_type_110_sequence_detector_circuit_s0_to_s1.png'
+import i11 from '/src/assets/11/synchronous_moore_type_110_sequence_detector_circuit_s1_to_s2.png'
+import i12 from '/src/assets/11/synchronous_moore_type_110_sequence_detector_circuit_s2_to_s2.png'
+import i13 from '/src/assets/11/synchronous_moore_type_110_sequence_detector_circuit_s2_to_s3.png'
+import i14 from '/src/assets/11/synchronous_moore_type_110_sequence_detector_circuit_s3_to_s1.png'
+import i15 from '/src/assets/11/synchronous_moore_type_110_sequence_detector_circuit_s3_to_s1_to_s2_to_s3.png'
+import i16 from '/src/assets/11/synchronous_moore_type_110_sequence_detector_circuit_s3_to_s0.png'
+
+
+
+Önceki bölümlerde Flip-Flop’ların tek bir biti nasıl hafızada tuttuğunu öğrendik. Ama tek bir bitlik hafıza tek başına ne işe yarar? Nasıl ki milyarlarca transistör bir araya gelip işlemciyi oluşturuyorsa, birkaç Flip-Flop’un mantık kapılarıyla el ele vermesi de **geçmişi hatırlayan ve geleceğe karar veren** akıllı devreleri ortaya çıkarır.
+
+Bilgisayarların sadece o an gelen sinyale değil, **az önce ne olduğuna** da bakması gereken iki temel senaryo vardır: **Desen Yakalama (Sequence Detection)** ve **Sayma (Counting)**.
+
+---
+
+## 1. Desen Yakalama 
+
+Dış dünyadan tek bir kablo üzerinden saniyede milyonlarca `1` ve `0` aktığını düşünün. Bizim görevimiz bu bit nehrinin içinde tam olarak **`110`** dizisi geçtiği anda alarmı (`Y = 1`) çaldırmak.
+
+Eee ne var bunda? Eğer elimizde yan yana duran 3 ayrı kablo (paralel) varsa, iki `AND` ve bir `NOT` kapısıyla işi saniyesinde çözeriz. Ama veriler **tek bir kablodan peş peşe (seri)** geliyor. `0` biti kabloya ulaştığı anda, önceki `1` bitleri artık kabloda yok; geçmişte kaldılar. İşte bu yüzden devremizin **hafızaya** ihtiyacı var.
+
+### Moore mu, Mealy mi?
+
+Sayısal tasarımda geçmişi hatırlayan bu karar mekanizmalarına **Sonlu Durum Makineleri (FSM - Finite State Machine)** denir ve iki ana ekole ayrılırlar:
+
+#### Mealy Makinesi
+  Çıkış sinyali **hem mevcut duruma hem de o anki girişe** bağlıdır. Giriş değiştiği an, henüz saat darbesi gelmeden çıkış tepki verebilir. Genellikle daha az durumla tasarlanabilir ama anlık parazitleri çıkışa yansıtma riski taşır.
+
+Örnek: 00 durumundayken: 0 gelirse --> Çıkış 1, Yeni Durum 00 olur (yerinde say) | 1 gelirse --> Çıkış 0, Yeni Durum 01 olur.
+Çıkış 00 durumuna değil, gelen girişe bağlıdır. Aynı 00 durumundayken 0 gelirse çıkış 1 olur, 1 gelirse çıkış 0 olur.
+
+<Image
+  src={i1}
+  alt="Sonlu Durum Makinesi - Moore ve Mealy"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '600px', width: '100%', height: 'auto', borderRadius:'7px' }}
+/>
+#### Moore Makinesi
+Çıkış sinyali (`Y`) **sadece mevcut duruma** bağlıdır. Dışarıdan gelen anlık giriş değişse bile, saat darbesi vurup yeni duruma geçilmedikçe çıkış değişmez. Daha kararlı ve gürültüye dayanıklıdır.
+
+Örnek: 00 durumundayken (Çıkışı 1): 0 gelirse --> 00 durumu olur (yerinde say) | 1 gelirse --> 01 olur yeni durum.
+İçeri 0 da gelse, 1 de gelse, hatta hiç saat darbesi vurmasa bile 00 dairesinin içinde olduğumuz sürece çıkış sabit 1'dir. Ne zaman ki yeni duruma geçeriz, çıkış ancak o zaman yeni durumun değerini alır.
+Aralarındaki fark bu kadar!
+
+Biz tasarımımızda kararlılığı seçiyor ve **"110"** desenini yakalayan bir **Moore Devresi** kurmak istiyoruz.
+
+### Adım Adım Durumların Hikayesi
+
+<Steps>
+
+1. **S₀ (00) — Başlangıç (Sıfır Noktası):** Henüz aradığımız desene dair hiçbir ipucu yok. Girişten `0` geldikçe burada beklemeye devam ederiz (Y = 0).
+
+2. **S₁ (01) — İlk İpucu ("1"):** Nihayet ilk `1` geldi! Artık desenin ilk adımındayız (Y = 0). Eğer arkasından `0` gelirse serimiz bozulur ve en başa (S₀) döneriz.
+
+3. **S₂ (11) — Heyecan Dorukta ("11"):** Peş peşe iki tane `1` yakaladık (Y = 0). Şimdi tek ihtiyacımız bir `0`. Peki ya bir `1` daha gelirse (`111`)? Her şey bitmiş sayılmaz; son iki bitimiz hâlâ `"11"` olduğu için yerimizde (S₂) kalıp `0` beklemeye devam ederiz.
+
+4. **S₃ (10) — Hedef Yakalandı ("110"):** Beklenen `0` geldi ve alarm çaldı! Çıkışımız artık aktif (**Y = 1**).
+
+</Steps>
+
+<Image
+  src={i2}
+  alt="Moore Tipi 110 Örüntüsünü Yakalayan Durum Makinesi"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '650px', width: '100%', height: 'auto', borderRadius:'7px' }}
+/>
+
+<Aside type="tip" title="Örtüşmeli (Overlapping) Zeka">
+  S₃ (`110`) durumundayken kablodan yeni bir `1` gelirse devreyi tamamen sıfırlayıp S₀'a göndermek yerine doğrudan S₁'e (ilk `1` yakalandı durumuna) geçiririz. Böylece `110110` gibi birbirinin içine geçmiş bit dizilerinde ikinci deseni de kaçırmamış oluruz.
+</Aside>
+
+
+
+
+### Kağıt Üzerinden Donanıma: Geçiş Tablosu ve Denklemler
+
+4 farklı durumu hafızada tutmak için 2ⁿ ≥ 4 kuralından **2 adet JK Flip-Flop** (A ve B) kullanmamız yeterlidir. Durum atamalarını yaptıktan sonra geçiş tablosunu JK uyarma kurallarına göre doldururuz:
+
+**JK Uyartım Tablosu:**
+
+| Mevcut Durum `Q(n)` | Hedef Durum `Q(n+1)` | J (Set) | K (Reset) | Açıklaması |
+| :---: | :---: | :---: | :---: | :--- |
+| **0** | **0** | **0** | **D** | Çıkış `0` kalmalı. Ya hafızayı koru (`00`) ya da sıfırla (`01`). `K` ne olursa olsun fark etmez! |
+| **0** | **1** | **1** | **D** | Çıkış `1` olmalı. Ya kur (`10`) ya da takla attır (`11`). `K` yine umrumuzda değil! |
+| **1** | **0** | **D** | **1** | Çıkış `0` olmalı. Ya sıfırla (`01`) ya da takla attır (`11`). Bu kez `J` umrumuzda değil! |
+| **1** | **1** | **D** | **0** | Çıkış `1` kalmalı. Ya hafızayı koru (`00`) ya da kur (`10`). `J` yine umrumuzda değil! |
+
+**JK Durum Geçiş Tablosu:**
+
+
+| **X** | **&nbsp;&nbsp;&nbsp;AB&ensp;&ensp;** | **Aₙ₊₁Bₙ₊₁** | J<sub>A</sub> | K<sub>A</sub> | J<sub>B</sub> | K<sub>B</sub> |Y| Durum Geçişi |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |:--- |
+| `0` | `0` `0` (S0) | `0` `0` (S0) | **0** | **D** | **0** | **D** |0 |**S0 → S0 (Yerinde Say) --- `S0 (00)` iken: `X=0` gelirse `S0 (00)`'a** |
+| `0` | `0` `1` (S1) | `0` `0` (S0) | **0** | **D** | **D** | **1** |0 |**S1 → S0 --- `S1 (01)` iken: `X=0` gelirse (`S0`)'a geri dön, seri bozuldu.** |
+| `0` | `1` `1` (S2) | `1` `0` (S3) | **D** | **0** | **D** | **1** |0 |**S2 → S3 --- `S2 (11)` iken: `X=0` gelirse `S3 (10)`'a hepsini yakaladık demektir.** |
+| `0` | `1` `0` (S3) | `0` `0` (S0) | **D** | **1** | **0** | **D** |1 |**S3 → S0: `X=0` geldiğinde `1100` dizisinin son eki, `110` deseninin başlangıcıyla eşleşmediği için S0'a döneriz.**|
+| `1` | `0` `0` (S0) | `0` `1` (S1) | **0** | **D** | **1** | **D** |0 |**S0 → S1 --- `S0 (00)` iken: `X=1` gelirse `S1 (01)`'e**|
+| `1` | `0` `1` (S1) | `1` `1` (S2) | **1** | **D** | **D** | **0** |0 |**S1 → S2 --- `S1 (01)` iken: `X=1` gelirse (`S2`)'ye, art arda 2 tane 1 yakaladık.**|
+| `1` | `1` `1` (S2) | `1` `1` (S2) | **D** | **0** | **D** | **0** |0 |**S2 → S2 --- `S2 (11)` iken: `X=1` gelirse (`S2`)'ye, yerinde say seriyi bozma**|
+| `1` | `1` `0` (S3) | `0` `1` (S1) | **D** | **1** | **1** | **D** |1 |**S3 → S1: `X=1` gelirse son bit yeni bir `110` deseninin başlangıcı olabileceğinden S1'e geçeriz; böylece örtüşmeli yakalama sürer.**|
+
+
+### Karnaugh Haritası (K-Map) ile Sadeleştirme
+
+Durum geçiş tablomuzu bitirdik. Şimdi **J<sub>A</sub>**, **K<sub>A</sub>**, **J<sub>B</sub>**, **K<sub>B</sub>** girişlerini ve sistemin çıkışı olan **Y**'yi en az mantık kapısıyla kurabilmek için her birini ayrı ayrı Karnaugh haritasına aktarıp sadeleştireceğiz.
+
+*(Hatırlatma: **`D`** yani **Don't Care** hücrelerini gruplama yaparken işimize geliyorsa **`1`**, gelmiyorsa **`0`** kabul edebiliriz.)*
+
+---
+
+#### 1. J<sub>A</sub> İçin K-Map Sadeleştirmesi
+
+| **AB&nbsp;\&nbsp;X** | **X&nbsp;=&nbsp;0** | **X&nbsp;=&nbsp;1** |
+| :---: | :---: | :---: |
+| **`00`&nbsp;(S0)** | `0` | `0` |
+| **`01`&nbsp;(S1)** | `0` | **`1`** |
+| **`11`&nbsp;(S2)** | `D` | **`D`** |
+| **`10`&nbsp;(S3)** | `D` | `D` |
+
+* **Gruplama:** `X=1` sütunundaki **`01` (`1`)** ve **`11` (`D`)** hücrelerini ikili grup yaparız.
+* **Değişmeyenler:** **`B = 1`** ve **`X = 1`** (A biti `0 → 1` değiştiği için elenir).
+* **Denklem:** **J<sub>A</sub> = B · X**
+
+---
+
+#### 2. K<sub>A</sub> İçin K-Map Sadeleştirmesi
+
+| **AB&nbsp;\&nbsp;X** | **X&nbsp;=&nbsp;0** | **X&nbsp;=&nbsp;1** |
+| :---: | :---: | :---: |
+| **`00`&nbsp;(S0)** | `D` | `D` |
+| **`01`&nbsp;(S1)** | `D` | `D` |
+| **`11`&nbsp;(S2)** | `0` | `0` |
+| **`10`&nbsp;(S3)** | **`1`** | **`1`** |
+
+* **Gruplama:** `AB = 10` satırındaki **`1`**'leri, üstteki `00` satırındaki **`D`**'lerle (dörtlü grup) birleştiririz *(alt-üst komşuluk kuralı)*.
+* **Değişmeyenler:** **`B = 0`** (Hem `A` hem `X` değiştiği için elenir).
+* **Denklem:** **K<sub>A</sub> = B'**
+
+---
+
+#### 3. J<sub>B</sub> İçin K-Map Sadeleştirmesi
+
+| **AB&nbsp;\&nbsp;X** | **X&nbsp;=&nbsp;0** | **X&nbsp;=&nbsp;1** |
+| :---: | :---: | :---: |
+| **`00`&nbsp;(S0)** | `0` | **`1`** |
+| **`01`&nbsp;(S1)** | `D` | **`D`** |
+| **`11`&nbsp;(S2)** | `D` | **`D`** |
+| **`10`&nbsp;(S3)** | `0` | **`1`** |
+
+* **Gruplama:** **`X = 1`** sütununun tamamını (`1, D, D, 1`) tek bir dörtlü grup yaparız.
+* **Değişmeyenler:** Sadece **`X = 1`**.
+* **Denklem:** **J<sub>B</sub> = X**
+
+---
+
+#### 4. K<sub>B</sub> İçin K-Map Sadeleştirmesi
+
+| **AB&nbsp;\&nbsp;X** | **X&nbsp;=&nbsp;0** | **X&nbsp;=&nbsp;1** |
+| :---: | :---: | :---: |
+| **`00`&nbsp;(S0)** | **`D`** | `D` |
+| **`01`&nbsp;(S1)** | **`1`** | `0` |
+| **`11`&nbsp;(S2)** | **`1`** | `0` |
+| **`10`&nbsp;(S3)** | **`D`** | `D` |
+
+* **Gruplama:** **`X = 0`** sütununun tamamını (`D, 1, 1, D`) tek bir dörtlü grup yaparız.
+* **Değişmeyenler:** Sadece **`X = 0`**.
+* **Denklem:** **K<sub>B</sub> = X'**
+
+---
+
+#### 5. Çıkış (Y) Denklemi
+
+Moore makinesi olduğumuz için çıkış **`Y`**, giriş `X`'e bağlı değildir; yalnızca **`S3` (`AB = 10`)** durumundayken **`1`** olur:
+
+* **Denklem:** **Y = A · B'**
+
+---
+
+### Özet Lojik Denklemler
+
+| Çıkış / Giriş | Sadeleştirilmiş Denklem|
+| :---: | :---: |
+| **J<sub>A</sub>** | `B · X`
+| **K<sub>A</sub>** | `B'`
+| **J<sub>B</sub>** | `X`
+| **K<sub>B</sub>** | `X'` 
+| **Y (Çıkış)** | `A · B'`
+
+Sonuç olarak tüm bu denklemleri tahtada birleştirdiğimizde ortaya şu donanım şeması çıkar:
+
+<Image
+  src={i3}
+  alt="Moore Tipi 110 Örüntüsünü Yakalayan Devre"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '650px', width: '100%', height: 'auto', borderRadius:'7px' }}
+/>
+
+---
+
+## 2. Senkron 110 Desen Algılayıcısının Çalışması
+
+Önceki bölümde 110 desenini yakalayan Moore makinesinin durumlarını ve geçiş denklemlerini oluşturduk. Şimdi giriş `X`'in her saat kenarında makinenin durumunu nasıl değiştirdiğini devre görselleri üzerinden izleyelim.
+
+
+Önce durum diyagramını ve devreyi hatırlayalım; ardından örnek girişler üzerinden her saat kenarındaki geçişleri inceleyelim:
+
+<Image
+  src={i2}
+  alt="Moore Tipi 110 Örüntüsünü Yakalayan Durum Makinesi"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '500px', width: '100%', height: 'auto', borderRadius:'7px' }}
+/>
+
+<Image
+  src={i9}
+  alt="Senkron Moore Tipi 110 Örüntüsünü Yakalayan Devre"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '650px', width: '100%', height: 'auto', borderRadius:'7px' }}
+/>
+
+Şuan S0'dayız. X, 0 olduğu sürece ne kadar saat darbesi gelirse gelsin S0 durumu asla değişmez. 
+
+<Image
+  src={i10}
+  alt="Senkron Moore Tipi 110 Örüntüsünü Yakalayan Devre"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '650px', width: '100%', height: 'auto', borderRadius:'7px' }}
+/>
+
+S0 durumundayken, X, 1 gelirse S1'e geçeriz şuan elimizde 1 var.
+
+<Image
+  src={i11}
+  alt="Senkron Moore Tipi 110 Örüntüsünü Yakalayan Devre"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '650px', width: '100%', height: 'auto', borderRadius:'7px' }}
+/>
+
+S1 durumundayken X tekrar 1 gelirse S2'ye geçeriz ve şuan elimizde 11 var. Çok yaklaştık sadece tek bir 0 yakalamamız lazım.
+
+<Image
+  src={i12}
+  alt="Senkron Moore Tipi 110 Örüntüsünü Yakalayan Devre"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '650px', width: '100%', height: 'auto', borderRadius:'7px' }}
+/>
+
+Hayır! Biz 0 beklerken tekrar 1 geldi bazen her istediğimiz olmuyor. Biz durumumuzu koruyacağız S2'de yerimizde sayacağız 1 gelmesi umrumuzda olmayacak sadece 0'ı bekleyeceğiz. 
+
+<Image
+  src={i13}
+  alt="Senkron Moore Tipi 110 Örüntüsünü Yakalayan Devre"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '650px', width: '100%', height: 'auto', borderRadius:'7px' }}
+/>
+
+Evett o kadar yerimizde saymamızın ardından 0'ı yakaladık ve S3 durumuna geçiş yaptık. Y şuan 1 yanıyor ve 110 örüntüsünü yakaladığımızı herkese ilan ediyor hadi sonraki adımlara bakalım.
+
+<Image
+  src={i14}
+  alt="Senkron Moore Tipi 110 Örüntüsünü Yakalayan Devre"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '650px', width: '100%', height: 'auto', borderRadius:'7px' }}
+/>
+
+S3 durumundayken X 1 geldi S1 durumuna geri geldik çünkü elimizde şuan 1101 örüntüsü var bu demek oluyor ki ilk başta S1 durumunda elimizde sadece 1 olduğu durumun sonrasında gerisinde 10 gelme ihtimali var o yüzden elimizdeki 1101 den sonra 10 tekrar bekliyoruz bu yüzden S1'e geri döndük. 
+
+<Image
+  src={i15}
+  alt="Senkron Moore Tipi 110 Örüntüsünü Yakalayan Devre"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '650px', width: '100%', height: 'auto', borderRadius:'7px' }}
+/>
+
+Evet S1 durumundan sonra 10 yakaladığımızı varsayalım tekrar S3'e geldik artık elimizde 110110 örüntüsü var ve bunu sonsuza kadar devam ettirebiliriz. Ama bir sonraki olaya bakalım 1 gelmeyedebilir.
+
+<Image
+  src={i16}
+  alt="Senkron Moore Tipi 110 Örüntüsünü Yakalayan Devre"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '650px', width: '100%', height: 'auto', borderRadius:'7px' }}
+/>
+
+Evet tahmin ettiğimiz gibi 1 gelmedi. Artık elimizde 1101100 oldu 110... örüntüsü tamamen bozuldu bu yüzden S0'a geri dönüp örüntüyü en baştan tekrar kurmaya çalışacağız.
+
+---
+
+## 3. Asenkron (Ripple) Sayıcılarda XOR ile Yön Değiştirme
+
+Peki bir **asenkron (ripple / dalgalı) sayıcı** devresinin tek bir kontrol anahtarıyla hem **yukarı** hem de **aşağı** saymasını nasıl sağlarız? Tıpkı yan yana dizilmiş domino taşları gibi, bu yapıda dışarıdan gelen ana saat (`Clock`) darbesi yalnızca en baştaki Flip-Flop'a ulaşır ve diğer Flip-Flop'lar bir önceki aşamanın çıkışıyla tetiklenir.
+
+Bu asenkron sayıcıda yönü anında değiştirebilmek için devreye **XOR (Özel VEYA)** kapısının bukalemun gibi şekil değiştiren özelliğini dahil ederiz.
+
+Bir girişi veri (D), diğer girişi kontrol (K) olan bir XOR kapısına baktığımızda iki farklı kimlik görürüz:
+
+- **K = 0 (Tampon / Buffer Modu):** Y = D olur. Kapı sinyale hiç dokunmaz, olduğu gibi karşıya geçirir.
+- **K = 1 (Tersleyici / Inverter Modu):** Y = D' olur. Kapı bir `NOT` kapısına dönüşür ve gelen sinyali tersleyerek aktarır.
+
+<Image
+  src={i4}
+  alt="Özel Veya kapısının buffer ve inverter özelliği"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '500px', width: '100%', height: 'auto', borderRadius:'7px', marginLeft:'1%' }}
+/>
+
+İşte sayıcı devremizdeki Flip-Flop'ların arasına bu XOR kapılarını yerleştirip tüm kontrol uçlarını tek bir **Yukarı/Aşağı (Y'/A)** seçim hattına bağladığımızda; tek bir bitlik sinyalle saat tetiklemelerini tersleyebilir ve devrenin sayma yönünü anında değiştirebiliriz.
+
+<Image
+  src={i5}
+  alt="Özel Veya kapısının buffer ve inverter özelliğini kullanarak 3 bitlik pozitif yönde sayıcı"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '500px', width: '100%', height: 'auto', borderRadius:'7px', marginLeft:'1%' }}
+/>
+
+
+<Image
+  src={i6}
+  alt="Özel Veya kapısının buffer ve inverter özelliğini kullanarak 3 bitlik pozitif yönde sayıcı"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '500px', width: '100%', height: 'auto', borderRadius:'7px', marginLeft:'1%' }}
+/>
+
+
+İşte her saat darbesinde kontrol biti `0` iken Hex Digit Display sayacı `0`'dan `7`'ye kadar artar.
+
+
+<Image
+  src={i7}
+  alt="Kontrol biti 1 iken 3 bitlik asenkron sayıcının 7 durumundaki görünümü"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '500px', width: '100%', height: 'auto', borderRadius:'7px', marginLeft:'1%' }}
+/>
+
+
+<Image
+  src={i8}
+  alt="Kontrol biti 1 iken 3 bitlik asenkron sayıcının 4 durumundaki görünümü"
+  quality="mid"
+  loading="lazy"
+  style={{ maxWidth: '500px', width: '100%', height: 'auto', borderRadius:'7px', marginLeft:'1%' }}
+/>
+
+Kontrol biti `1` olduğunda sayaç aşağı yönde ilerler; görsellerde `7`'den `4`'e geçişi görüyoruz.

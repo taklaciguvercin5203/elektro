@@ -12,6 +12,6 @@ Buradaki temel amaç; karmaşık fiziksel/mühendislik kavramlarını benzetmele
 | **07** | **Mantıksal İşlemler**  | [Oku](https://taklaciguvercin5203.github.io/elektro/mantiksal_islemler/) |
 | **08** | **Veri Yönlendirme**  | [Oku](https://taklaciguvercin5203.github.io/elektro/veri_yonlendirme/) |
 | **09** | **Veri Saklama**  | [Oku](https://taklaciguvercin5203.github.io/elektro/veri_saklama/) |
-| **10** | **Ardışıl Devreler**  | [Oku](https://taklaciguvercin5203.github.io/elektro/veri_saklama/) |
+| **10** | **Ardışıl Devreler**  | [Oku](https://taklaciguvercin5203.github.io/elektro/ardisil_devreler/) |
 
 *(Her hafta yeni bir konu eklenecektir.)*
