@@ -1,0 +1,1654 @@
+ROM Hafızalar ve Programlanabilir
+Lojik
+Sade anlatım: çekmecelerden FPGA’ya
+
+
+
+Ankara Üniversitesi
+Elmadağ Meslek Yüksekokulu
+Ön lisans · 3 ders saati (3 × 45 dk)
+Bugün neler yapacağız?
+
+
+                     1. ders · 45 dk                      2. ders · 45 dk            3. ders · 45 dk
+                Hafıza ve ROM'un mantığı                  Silinebilir ROM'lar      Programlanabilir lojik
+
+               Isınma: hangisi unutur?               Hızlı tekrar               Isınma: 8 entegre mi, 1 mi?
+
+               Hafıza = numaralı çekmeceler          Benzetmelerle ROM ailesi   PLD: VE + VEYA yapısı
+
+               RAM ve ROM farkı                      Elektron tuzağı            ✕ işaretlerini okumak
+
+               Adres hattı ve kapasite               EPROM: UV ışıkla silme     PAL, PLA ve PROM
+
+               Hesap yarışı                          EEPROM: bayt bayt silme    PAL'ı programla
+
+               ROM'un içi: diyotlu tablo             Flash: blok blok silme     GAL, CPLD ve FPGA
+
+               ROM'u programla: trafik lambası       Hangi hafıza? (senaryo)    Hangi PLD?
+
+               Mask ROM ve PROM                      Doğru mu, yanlış mı?       Final + çıkış kartı
+
+
+              etkinlik (öğrenci katılımı)        konu anlatımı                           Dersler arasında 10 dk ara
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik                                                                               2 / 51
+Bu derslerin sonunda. . .
+
+
+
+       1 Hafızada adres ve veri ne demek, açıklayabileceğim
+       2 RAM ile ROM arasındaki farkı söyleyebileceğim
+       3 ROM çeşitlerini (Mask ROM, PROM, EPROM, EEPROM, Flash) ayırt edebileceğim
+       4 Basit bir ROM ve PAL devresini programlayabileceğim
+       5 GAL, CPLD, FPGA gibi programlanabilir entegreleri tanıyabileceğim
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik                                                3 / 51
+ ETKİNLİK · 4 dk           Isınma: hangisi unutur?
+
+
+
+                                                                       125
+
+                                                                                         SD
+
+           Telefondaki              Bilgisayarın   USB bellek   Hesap makinesi        Fotoğraf           Araç
+           fotoğraflar                 RAM'i                    ekranındaki sayı   makinesi SD kartı   anahtarı
+
+
+                 ?                        ?            ?               ?                  ?               ?
+
+
+
+         Kart kaldırın: kırmızı = unutur, yeşil = unutmaz
+
+         Cihaz kapanınca (elektrik kesilince) bu bilgiler silinir mi?
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik                                                                           4 / 51
+ ETKİNLİK · 4 dk           Isınma: hangisi unutur?
+
+
+
+                                                                       125
+
+                                                                                         SD
+
+           Telefondaki              Bilgisayarın   USB bellek   Hesap makinesi        Fotoğraf           Araç
+           fotoğraflar                 RAM'i                    ekranındaki sayı   makinesi SD kartı   anahtarı
+
+             unutmaz                      unutur   unutmaz          unutur             unutmaz         unutmaz
+
+
+
+         Kart kaldırın: kırmızı = unutur, yeşil = unutmaz
+
+         Cihaz kapanınca (elektrik kesilince) bu bilgiler silinir mi?
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik                                                                           4 / 51
+1. DERS · 45 dakika
+
+
+
+
+Hafıza ve ROM’un mantığı
+Hafıza = numaralı çekmeceler
+
+
+
+
+                                                              00           0000
+                        Adres                                                                  Veri
+                = çekmece numarası                                                       = çekmecedeki not
+                                                              01           0001
+
+
+
+                      Adres: 10                                       10          0100      Veri: 0100
+                    hangi çekmece?                                                          içindeki not
+                                                               11          1001
+
+
+
+
+     Bilgisayar çekmecenin numarasını (adres) söyler, hafıza o çekmecedeki notu (veri)
+     verir.
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                                          5 / 51
+Elektrik kesilince ne olur? RAM ve ROM
+
+
+                           RAM · uçucu hafıza                                             ROM · kalıcı hafıza
+                çalışırken                            elektrik kesilince         çalışırken                  elektrik kesilince
+
+
+               00       1011                             00       ????           00    1011                      00    1011
+
+
+               01       0110                             01       ????           01    0110                      01    0110
+
+
+               10       1110                             10       ????           10    1110                      10    1110
+
+
+                11      0001                              11      ????           11    0001                      11    0001
+
+                                 Her şey silinir!                                             Her şey korunur.
+
+
+
+     RAM: hızlı çalışma alanı, ama unutkan.                               ROM: kalıcı depo; programlar ve önemli
+     bilgiler burada durur.
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                                                               6 / 51
+ HIZLI SORU           Hızlı soru 1
+
+        Parmakla oylayın: 1 = A, 2 = B, 3 = C, 4 = D
+        Telefonunuz aniden kapandı ve yeniden açıldı. Hangisi kaybolmuş olabilir?
+        A) Galerideki fotoğraflar
+        B) Rehberdeki numaralar
+        C) Kaydedilmemiş bir mesaj taslağı
+        D) Yüklü uygulamalar
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                  7 / 51
+ HIZLI SORU           Hızlı soru 1
+
+        Parmakla oylayın: 1 = A, 2 = B, 3 = C, 4 = D
+        Telefonunuz aniden kapandı ve yeniden açıldı. Hangisi kaybolmuş olabilir?
+        A) Galerideki fotoğraflar
+        B) Rehberdeki numaralar
+        C) Kaydedilmemiş bir mesaj taslağı
+        D) Yüklü uygulamalar
+
+        Cevap: C
+        Kaydedilmemiş taslak RAM’deydi: elektrik gidince silindi. Diğerleri kalıcı hafızada
+        (Flash).
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                             7 / 51
+Kaç çekmece var? Adres hattı sayısı
+
+
+                 1 adres hattı                        2 adres hattı        3 adres hattı        4 adres hattı
+                          0                                   00                000             0000     1000
+                          1                                   01                001             0001     1001
+
+                                                              10                010             0010     1010
+                                                              11                011             0011     1011
+
+                                           ×2                         ×2        100        ×2   0100     1100
+
+                                                                                101             0101     1101
+                                                                                110             0110     1110
+                                                                                111             0111     1111
+
+
+                    2 çekmece                           4 çekmece           8 çekmece            16 çekmece
+
+
+
+
+     Her yeni adres hattı çekmece sayısını ikiye katlar:                         çekmece sayısı = 2n      (n =
+     adres hattı sayısı)
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                                              8 / 51
+Kapasite: toplam kaç bit?
+
+  Kapasite = çekmece sayısı ×
+  çekmecedeki bit                                                     Hatırlatma
+                                                                      ■ 8 bit = 1 bayt
+  Örnek: 2 adres hattı, 4 veri hattı                                  ■ 1024 bayt = 1 KB
+  ■ Çekmece sayısı: 22 = 4                                            ■ Veri hattı sayısı = bir
+  ■ Her çekmecede: 4 bit                                                 çekmecedeki bit sayısı
+  ■ Kapasite: 4 × 4 = 16 bit
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                               9 / 51
+ ETKİNLİK · 4 dk           Hesap yarışı
+
+
+     #      Soru                                                      Cevap
+
+     1      3 adres hattı varsa kaç çekmece vardır?
+     2      4 adres hattı varsa kaç çekmece vardır?
+     3      8 çekmece var, her birinde 8 bit. Kapasite?
+     4      256 çekmece için kaç adres hattı gerekir?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı           10 / 51
+ ETKİNLİK · 4 dk           Hesap yarışı
+
+
+     #      Soru                                                      Cevap
+
+     1      3 adres hattı varsa kaç çekmece vardır?                   23 = 8
+     2      4 adres hattı varsa kaç çekmece vardır?
+     3      8 çekmece var, her birinde 8 bit. Kapasite?
+     4      256 çekmece için kaç adres hattı gerekir?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı            10 / 51
+ ETKİNLİK · 4 dk           Hesap yarışı
+
+
+     #      Soru                                                      Cevap
+
+     1      3 adres hattı varsa kaç çekmece vardır?                   23 = 8
+     2      4 adres hattı varsa kaç çekmece vardır?                   24 = 16
+     3      8 çekmece var, her birinde 8 bit. Kapasite?
+     4      256 çekmece için kaç adres hattı gerekir?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı             10 / 51
+ ETKİNLİK · 4 dk           Hesap yarışı
+
+
+     #      Soru                                                      Cevap
+
+     1      3 adres hattı varsa kaç çekmece vardır?                   23 = 8
+     2      4 adres hattı varsa kaç çekmece vardır?                   24 = 16
+     3      8 çekmece var, her birinde 8 bit. Kapasite?               8 × 8 = 64 bit = 8 bayt
+     4      256 çekmece için kaç adres hattı gerekir?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                             10 / 51
+ ETKİNLİK · 4 dk           Hesap yarışı
+
+
+     #      Soru                                                      Cevap
+
+     1      3 adres hattı varsa kaç çekmece vardır?                   23 = 8
+     2      4 adres hattı varsa kaç çekmece vardır?                   24 = 16
+     3      8 çekmece var, her birinde 8 bit. Kapasite?               8 × 8 = 64 bit = 8 bayt
+     4      256 çekmece için kaç adres hattı gerekir?                 8 (28 = 256)
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                             10 / 51
+ROM: adres girer, veri çıkar
+
+
+
+                     adres girer                                      ROM                                      veri çıkar
+
+
+                                                            00              0000                                  0    D3
+           A1         1
+                                                                                                                  1    D2
+                                                            01              0001
+           A0        0                                                                                            0    D1
+                                                            10              0100
+                                                                                                                  0    D0
+                                                             11             1001
+
+
+                                ROM, içine önceden yazılmış bir tablodur: adres hangi satırı seçerse o satır çıkar.
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                                                         11 / 51
+ROM’un içi: diyotlu tablo
+
+                                                   D3           D2    D1   D0
+
+
+                                                                                Adres   Veri   Anlamı
+                                      W0
+                                                                                 00     0000   0² = 0
+
+
+        A1                            W1
+                         2→4                                                     01     0001   1² = 1
+
+                          kod
+        A0                            W2
+                         çözücü
+                                                                                 10     0100   2² = 4
+
+                                      W3
+                                                                                 11     1001   3² = 9
+
+
+
+
+     Kesişimde diyot varsa 1, yoksa 0 okunur.
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                                     12 / 51
+Okuma örneği: adres = 10
+
+                                                   D3           D2        D1       D0
+                                                        0             1        0        0
+                                                                                              Adres            Veri   Anlamı
+                                      W0    0
+                                                                                                00         0000       0² = 0
+
+
+        A1     1                      W1    0
+                         2→4                                                                    01         0001       1² = 1
+
+                          kod
+        A0     0                      W2    1
+                         çözücü
+                                                                                                10         0100       2² = 4
+
+                                      W3    0
+                                                                                                11         1001       3² = 9
+
+
+
+                                                                                            Çıkış = 0100 = 4
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                                                            13 / 51
+ ETKİNLİK · 8 dk            ROM’u sen programla: trafik lambası
+
+                                                          D2          D1       D0
+                                                               K           S        Y
+
+                                                                                        Adres       Veri        Lamba
+                                                W0
+                                                                                         00                     Kırmızı
+
+
+                         A1                     W1
+                                      2→4                                                01                  Kırmızı+Sarı
+
+                                      kod
+                         A0                     W2
+                                     çözücü
+                                                                                         10                      Yeşil
+
+                                                W3
+                                                                                         11                      Sarı
+
+
+                                                                                        1 olan kesişimleri doldurun
+
+
+
+
+        Etkinlik kâğıdında · eşli çalışın
+
+        D2 = Kırmızı, D1 = Sarı, D0 = Yeşil lamba; yanacak lamba = 1. Önce Veri sütununu
+        yazın, sonra 1 olan kesişimleri boyayın.
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                                                         14 / 51
+ ETKİNLİK · 8 dk            ROM’u sen programla: trafik lambası
+
+                                                          D2          D1       D0
+                                                               K           S        Y
+
+                                                                                        Adres        Veri       Lamba
+                                                W0
+                                                                                         00          100        Kırmızı
+
+
+                         A1                     W1
+                                      2→4                                                01          110     Kırmızı+Sarı
+
+                                      kod
+                         A0                     W2
+                                     çözücü
+                                                                                         10          001         Yeşil
+
+                                                W3
+                                                                                         11          010         Sarı
+
+
+                                                                                        = diyot var (1)     = yok (0)
+
+
+
+
+        Etkinlik kâğıdında · eşli çalışın
+
+        D2 = Kırmızı, D1 = Sarı, D0 = Yeşil lamba; yanacak lamba = 1. Önce Veri sütununu
+        yazın, sonra 1 olan kesişimleri boyayın.
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                                                         14 / 51
+Mask ROM: fabrikada yazılan ROM
+
+
+
+
+                          3A 7F 00
+                          C2 18 FF
+                          4B 09 …
+
+
+                       1. Müşteri                                           2. Üretici                               3. Fabrika
+                  ROM içeriğini (ör. .hex                                  Bu içeriğe özel                        Binlerce çip üretilir;
+                    dosyası) üreticiye                                  foto-maske hazırlar                     bitler 'bağlantı var/yok'
+                        gönderir                                      (pahalı: maske maliyeti)                       olarak kalıcıdır
+
+
+
+                   + Çok büyük adette birim maliyet en düşük                               − Hata/değişiklik = yeni maske, uzun süre
+
+
+
+     Çok sayıda (yüz binlerce) aynı çip gerekiyorsa en ucuz yol. Ama bir hata çıkarsa
+     düzeltilemez: kitap basıldıktan sonra yazım hatası düzeltilemez!
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                                                                         15 / 51
+PROM: bir kez yazılan ROM
+
+
+                                Programlamadan önce                                           Programlandıktan sonra
+                                                                      Veri                                                          Veri
+
+                    W0                                                1111         W0                                               1010
+
+
+                    W1                                                1111         W1                                               0110
+
+
+                    W2                                                1111         W2                                               1101
+
+
+                                  D3       D2        D1       D0                                 D3       D2        D1       D0
+
+
+                             Sağlam sigorta → bağlantı var → 1                           Atık (erimiş) sigorta → bağlantı yok → 0
+
+                                Programlayıcı, 0 olacak hücreye yüksek akım darbesi verir → sigorta erir. 0 → 1 geri dönüşü YOK!
+
+
+
+
+     Atan sigorta geri gelmez: tükenmez kalemle yazmak gibi, bir kez yazılır.
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                                                                        16 / 51
+ HIZLI SORU           Hızlı soru 2
+
+        Parmakla oylayın: 1 = A, 2 = B
+        Bir firma yalnızca 10 adet deneme cihazı yapacak. Programı hangi ROM’a yazmalı?
+        A) Mask ROM         B) PROM
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                       17 / 51
+ HIZLI SORU           Hızlı soru 2
+
+        Parmakla oylayın: 1 = A, 2 = B
+        Bir firma yalnızca 10 adet deneme cihazı yapacak. Programı hangi ROM’a yazmalı?
+        A) Mask ROM         B) PROM
+
+        Cevap: B
+        10 adet için fabrikada maske hazırlatmak çok pahalı. PROM’u kendimiz
+        programlarız. Peki program değişirse? PROM’u atıp yenisini yazmak gerekir. . .
+        Çözüm 2. derste: silinebilir ROM’lar!
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                        17 / 51
+Ders 1 özeti ve ara
+
+
+      Bu derste
+       ■ Hafıza = numaralı çekmeceler: adres ve
+            veri
+       ■ RAM unutur, ROM unutmaz
+       ■ n adres hattı → 2n çekmece
+       ■ ROM = içine yazılmış bir tablo (diyot = 1)
+                                                                        10 dakika ara
+       ■ Mask ROM: fabrikada; PROM: bir kez
+                                                                      Aradan sonra: silinebilen
+                                                                       ROM’lar nasıl çalışır?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Hafıza ve ROM’un mantığı                               18 / 51
+2. DERS · 45 dakika
+
+
+
+
+Silinebilir ROM’lar
+ TEKRAR           Hızlı tekrar
+
+
+     #      Soru                                                Cevap
+
+     1      Hafızada "adres" neyi gösterir?
+     2      Elektrik kesilince RAM’e ne olur?
+     3      2 adres hattı kaç çekmece seçebilir?
+     4      PROM kaç kez yazılabilir?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar           19 / 51
+ TEKRAR           Hızlı tekrar
+
+
+     #      Soru                                                Cevap
+
+     1      Hafızada "adres" neyi gösterir?                     hangi çekmece (satır)
+     2      Elektrik kesilince RAM’e ne olur?
+     3      2 adres hattı kaç çekmece seçebilir?
+     4      PROM kaç kez yazılabilir?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                           19 / 51
+ TEKRAR           Hızlı tekrar
+
+
+     #      Soru                                                Cevap
+
+     1      Hafızada "adres" neyi gösterir?                     hangi çekmece (satır)
+     2      Elektrik kesilince RAM’e ne olur?                   bilgi silinir
+     3      2 adres hattı kaç çekmece seçebilir?
+     4      PROM kaç kez yazılabilir?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                           19 / 51
+ TEKRAR           Hızlı tekrar
+
+
+     #      Soru                                                Cevap
+
+     1      Hafızada "adres" neyi gösterir?                     hangi çekmece (satır)
+     2      Elektrik kesilince RAM’e ne olur?                   bilgi silinir
+     3      2 adres hattı kaç çekmece seçebilir?                22 = 4
+     4      PROM kaç kez yazılabilir?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                           19 / 51
+ TEKRAR           Hızlı tekrar
+
+
+     #      Soru                                                Cevap
+
+     1      Hafızada "adres" neyi gösterir?                     hangi çekmece (satır)
+     2      Elektrik kesilince RAM’e ne olur?                   bilgi silinir
+     3      2 adres hattı kaç çekmece seçebilir?                22 = 4
+     4      PROM kaç kez yazılabilir?                           bir kez
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                           19 / 51
+ROM ailesi: beş kardeş
+
+       Hepsi kalıcıdır: elektrik kesilince bilgi silinmez.
+
+             Mask ROM                           PROM                   EPROM                 EEPROM                    Flash
+
+            fabrikada yazılır                 1 kez yazılır          UV ışıkla silinir   elektrikle, bayt bayt   elektrikle, blok blok
+
+
+
+
+                                                          yeniden yazmak gittikçe kolaylaşıyor
+
+
+     Bugün sağdaki üç kardeşi tanıyacağız: EPROM, EEPROM, Flash. Üçü de silinip
+     yeniden yazılabilir.
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                                                                            20 / 51
+Benzetmelerle ROM ailesi
+
+
+             Mask ROM                           PROM               EPROM                 EEPROM                    Flash
+
+
+                                                                     1011                                      1011
+                                                                                                                         silindi
+                                                                     0110                                      0110
+
+
+              Basılı kitap                Tükenmez kalem          Kara tahta         Kurşun kalem + silgi       Beyaz tahta
+
+            fabrikada basılır,               bir kez yazılır,   silmek için hepsi        istediğin harfi     bölüm bölüm, hızla
+              asla değişmez                    silinemez         silinir (UV ışık)    silersin (bayt bayt)    silinir (blok blok)
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                                                                       21 / 51
+Sır: elektron tuzağı
+
+
+                                    Tuzak boş                                   Tuzakta elektron var
+
+
+                                    kontrol kapısı                                    kontrol kapısı
+
+
+                                      tuzak (boş)                                   – – – – – –
+
+
+                    giriş                                       çıkış   giriş                                çıkış
+
+
+                                      akım geçer                                elektronlar akımı engeller
+
+
+                                  okunan bit = 1                                   okunan bit = 0
+
+
+
+     Elektronlar yalıtkanla çevrili tuzakta yıllarca kalır, elektrik kesilse bile. Silmek =
+     elektronları tuzaktan çıkarmak.
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                                                        22 / 51
+EPROM: ultraviyole ışıkla silinir
+
+
+
+                                 UV lamba
+                                                                1   Çip devreden sökülür
+
+
+                                                                2   UV lambada 15–30 dk bekletilir
+
+
+                                                                3   Tüm çip silinir: hepsi 1 olur
+
+
+                                                                4   Programlayıcıyla yeniden yazılır
+
+                            pencere (kuvars cam)
+                                                                İpucu: pencere bir etiketle kapatılır; güneş ışığı da yavaşça siler.
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                                                                          23 / 51
+ HIZLI SORU            Hızlı soru 3
+
+         Parmakla oylayın
+        EPROM’un penceresinin üzerine neden etiket yapıştırılır?
+        A) Süs için
+        B) Güneş ışığındaki ultraviyole, bilgiyi yavaşça silmesin diye
+        C) Çip ısınmasın diye
+        D) Elektrik çarpmasın diye
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                24 / 51
+ HIZLI SORU            Hızlı soru 3
+
+         Parmakla oylayın
+        EPROM’un penceresinin üzerine neden etiket yapıştırılır?
+        A) Süs için
+        B) Güneş ışığındaki ultraviyole, bilgiyi yavaşça silmesin diye
+        C) Çip ısınmasın diye
+        D) Elektrik çarpmasın diye
+
+         Cevap: B
+         Güneş ışığında da ultraviyole vardır; pencere açık kalırsa EPROM zamanla kendi
+         kendine silinebilir.
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                                24 / 51
+EEPROM: elektrikle, bayt bayt silinir
+
+   ■ Silmek için çipi sökmek gerekmez:
+     elektrikle silinir                                         Nerede kullanılır?
+   ■ Tek bir baytı değiştirebilirsin (kurşun kalem +         ■ Cihazların ayarları (ses
+     silgi)                                                       seviyesi, son kanal)
+   ■ Yaklaşık 1 milyon kez yazılabilir                         ■ Klimanın son sıcaklık ayarı
+   ■ Ama hücresi büyük → pahalı, kapasite                       ■ Araç anahtarının kodu
+     küçük                                                      ■ Mikrodenetleyicilerin içindeki
+                                                                  küçük EEPROM (ör. Arduino
+                                                                  Uno: 1 KB)
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                                      25 / 51
+Flash: hızlı ve ucuz, blok blok silinir
+
+   ■ EEPROM’un hızlı ve ucuz kuzeni
+   ■ Silme blok blok yapılır (ör. 4 KB’lık bloklar)             Nerede kullanılır?
+   ■ Yaklaşık 100 000 kez silinebilir                          ■ USB bellek, SD kart, SSD
+   ■ Bugün en çok kullanılan kalıcı hafıza                      ■ Telefonun hafızası
+                                                                ■ Mikrodenetleyicilerin program
+                                                                  belleği (Arduino, ESP32)
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                                     26 / 51
+Kim, ne kadarını siler?
+
+
+                           EPROM                                          EEPROM                               Flash
+
+
+
+
+                            tüm çip                                       tek bayt                      bir blok / sektör
+                     UV ile, devre dışında                          elektrikle, devre içinde           ör. SPI NOR: 4 KB sektör
+
+                                                           En küçük silinebilen parça (silme birimi)
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                                                                     27 / 51
+Flash’ta tek bir baytı değiştirmek
+
+
+          1    Bloğu RAM'e kopyala                              2   Flash'taki bloğu sil           3   Değiştir ve geri yaz
+
+                         Flash bloğu                                       Flash bloğu: silindi           Flash bloğu: yeni hâli
+
+                  12      7A     33      0F                           FF       FF      FF     FF         12    7A      33     0F
+
+                  C4      58     9E      21                           FF       FF      FF     FF         C4    99     9E      21
+
+
+
+                       RAM'deki kopya                                       RAM'deki kopya                 RAM: 1 bayt değişti
+
+                  12      7A     33      0F                           12       7A      33     0F         12    7A      33     0F
+
+                  C4      58     9E      21                           C4       58      9E     21         C4    99     9E      21
+
+
+
+
+     Bu işi siz görmezsiniz: USB belleğin içindeki küçük denetleyici yapar.
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                                                                      28 / 51
+ROM ailesi tek tabloda
+
+
+     Tür                        Kim yazar?                      Silinir   Nasıl silinir?        Örnek
+                                                                mi?
+
+     Mask ROM                   fabrika                         hayır     —                     oyun kartuşu,
+                                                                                                hesap makinesi
+     PROM                       kullanıcı, 1 kez                hayır     —                     eski cihazlar
+     EPROM                      kullanıcı                       evet      UV ışık, tüm çip     eski kartlar, deney
+                                                                                                setleri
+     EEPROM                     kullanıcı                       evet      elektrik, bayt bayt   ayarlar, araç
+                                                                                                anahtarı
+     Flash                      kullanıcı                       evet      elektrik, blok blok   USB bellek, SD
+                                                                                                kart, SSD
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                                                         29 / 51
+ ETKİNLİK · 5 dk            Hangi hafıza?
+
+
+     #      Durum                                                            Hafıza
+
+     1      Fotoğraf makinesindeki fotoğrafları saklayan kart
+     2      Klima kumandası kapanıp açılınca son ayarı hatırlıyor
+     3      1 milyon adet satılacak oyuncağın hiç değişmeyecek programı
+     4      Bilgisayar açıkken çalışan programlar
+     5      Üstünde camdan pencere olan eski bir çip
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                         30 / 51
+ ETKİNLİK · 5 dk            Hangi hafıza?
+
+
+     #      Durum                                                            Hafıza
+
+     1      Fotoğraf makinesindeki fotoğrafları saklayan kart              Flash
+     2      Klima kumandası kapanıp açılınca son ayarı hatırlıyor
+     3      1 milyon adet satılacak oyuncağın hiç değişmeyecek programı
+     4      Bilgisayar açıkken çalışan programlar
+     5      Üstünde camdan pencere olan eski bir çip
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                         30 / 51
+ ETKİNLİK · 5 dk            Hangi hafıza?
+
+
+     #      Durum                                                            Hafıza
+
+     1      Fotoğraf makinesindeki fotoğrafları saklayan kart              Flash
+     2      Klima kumandası kapanıp açılınca son ayarı hatırlıyor            EEPROM
+     3      1 milyon adet satılacak oyuncağın hiç değişmeyecek programı
+     4      Bilgisayar açıkken çalışan programlar
+     5      Üstünde camdan pencere olan eski bir çip
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                         30 / 51
+ ETKİNLİK · 5 dk            Hangi hafıza?
+
+
+     #      Durum                                                            Hafıza
+
+     1      Fotoğraf makinesindeki fotoğrafları saklayan kart              Flash
+     2      Klima kumandası kapanıp açılınca son ayarı hatırlıyor            EEPROM
+     3      1 milyon adet satılacak oyuncağın hiç değişmeyecek programı   Mask ROM
+     4      Bilgisayar açıkken çalışan programlar
+     5      Üstünde camdan pencere olan eski bir çip
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                           30 / 51
+ ETKİNLİK · 5 dk            Hangi hafıza?
+
+
+     #      Durum                                                            Hafıza
+
+     1      Fotoğraf makinesindeki fotoğrafları saklayan kart              Flash
+     2      Klima kumandası kapanıp açılınca son ayarı hatırlıyor            EEPROM
+     3      1 milyon adet satılacak oyuncağın hiç değişmeyecek programı   Mask ROM
+     4      Bilgisayar açıkken çalışan programlar                           RAM
+     5      Üstünde camdan pencere olan eski bir çip
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                           30 / 51
+ ETKİNLİK · 5 dk            Hangi hafıza?
+
+
+     #      Durum                                                            Hafıza
+
+     1      Fotoğraf makinesindeki fotoğrafları saklayan kart              Flash
+     2      Klima kumandası kapanıp açılınca son ayarı hatırlıyor            EEPROM
+     3      1 milyon adet satılacak oyuncağın hiç değişmeyecek programı   Mask ROM
+     4      Bilgisayar açıkken çalışan programlar                           RAM
+     5      Üstünde camdan pencere olan eski bir çip                         EPROM
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                           30 / 51
+ DOĞRU MU?              Doğru mu, yanlış mı?
+
+
+     #      İfade                                              D/Y
+
+     1      ROM’daki bilgi elektrik kesilince silinir.
+     2      PROM bir kez yazılınca geri silinemez.
+     3      EPROM elektrikle silinir.
+     4      EEPROM’da tek bir bayt değiştirilebilir.
+     5      USB bellekte RAM vardır.
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar         31 / 51
+ DOĞRU MU?              Doğru mu, yanlış mı?
+
+
+     #      İfade                                              D/Y
+
+     1      ROM’daki bilgi elektrik kesilince silinir.          Y: ROM kalıcıdır
+     2      PROM bir kez yazılınca geri silinemez.
+     3      EPROM elektrikle silinir.
+     4      EEPROM’da tek bir bayt değiştirilebilir.
+     5      USB bellekte RAM vardır.
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                      31 / 51
+ DOĞRU MU?              Doğru mu, yanlış mı?
+
+
+     #      İfade                                              D/Y
+
+     1      ROM’daki bilgi elektrik kesilince silinir.          Y: ROM kalıcıdır
+     2      PROM bir kez yazılınca geri silinemez.              D
+     3      EPROM elektrikle silinir.
+     4      EEPROM’da tek bir bayt değiştirilebilir.
+     5      USB bellekte RAM vardır.
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                      31 / 51
+ DOĞRU MU?              Doğru mu, yanlış mı?
+
+
+     #      İfade                                              D/Y
+
+     1      ROM’daki bilgi elektrik kesilince silinir.          Y: ROM kalıcıdır
+     2      PROM bir kez yazılınca geri silinemez.              D
+     3      EPROM elektrikle silinir.                           Y: UV ışıkla
+     4      EEPROM’da tek bir bayt değiştirilebilir.
+     5      USB bellekte RAM vardır.
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                      31 / 51
+ DOĞRU MU?              Doğru mu, yanlış mı?
+
+
+     #      İfade                                              D/Y
+
+     1      ROM’daki bilgi elektrik kesilince silinir.          Y: ROM kalıcıdır
+     2      PROM bir kez yazılınca geri silinemez.              D
+     3      EPROM elektrikle silinir.                           Y: UV ışıkla
+     4      EEPROM’da tek bir bayt değiştirilebilir.          D
+     5      USB bellekte RAM vardır.
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                      31 / 51
+ DOĞRU MU?              Doğru mu, yanlış mı?
+
+
+     #      İfade                                              D/Y
+
+     1      ROM’daki bilgi elektrik kesilince silinir.          Y: ROM kalıcıdır
+     2      PROM bir kez yazılınca geri silinemez.              D
+     3      EPROM elektrikle silinir.                           Y: UV ışıkla
+     4      EEPROM’da tek bir bayt değiştirilebilir.          D
+     5      USB bellekte RAM vardır.                            Y: Flash vardır
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                      31 / 51
+Ders 2 özeti ve ara
+
+
+      Bu derste
+        ■ Silinebilir ROM’lar elektronları bir tuzakta
+            saklar
+        ■ EPROM: UV ışıkla, tüm çip silinir
+        ■ EEPROM: elektrikle, bayt bayt
+        ■ Flash: elektrikle, blok blok; hızlı ve ucuz
+                                                                   10 dakika ara
+                                                                  Aradan sonra: donanımı
+                                                                programlamak mümkün mü?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Silinebilir ROM’lar                              32 / 51
+3. DERS · 45 dakika
+
+
+
+
+Programlanabilir lojik
+ ETKİNLİK · 3 dk            Isınma: 8 entegre mi, 1 entegre mi?
+
+
+                                        Sabit lojik: 8 entegre                 Programlanabilir lojik: tek entegre
+
+
+                             74LS00        74LS04        74LS08       74LS32
+
+
+
+                                                                                              ATF22V10
+                                                                                              (GAL / PLD)
+
+                             74LS86        74LS138       74LS151      74LS74
+
+
+
+
+                                          Değişiklik = yeni kart,                     Değişiklik = bilgisayardan
+                                       yeniden lehim, yeni kablolar                     yeniden programla
+
+
+
+         Yanındakiyle konuşun · 1 dakika
+
+         Devrenin görevini değiştirmek isteseniz solda ne yapmanız gerekir? Sağda?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                     33 / 51
+ ETKİNLİK · 3 dk            Isınma: 8 entegre mi, 1 entegre mi?
+
+
+                                        Sabit lojik: 8 entegre                 Programlanabilir lojik: tek entegre
+
+
+                             74LS00        74LS04        74LS08       74LS32
+
+
+
+                                                                                              ATF22V10
+                                                                                              (GAL / PLD)
+
+                             74LS86        74LS138       74LS151      74LS74
+
+
+
+
+                                          Değişiklik = yeni kart,                     Değişiklik = bilgisayardan
+                                       yeniden lehim, yeni kablolar                     yeniden programla
+
+
+
+         Yanındakiyle konuşun · 1 dakika
+
+         Devrenin görevini değiştirmek isteseniz solda ne yapmanız gerekir? Sağda?
+
+         Cevap
+
+         Sol: yeni kart, yeni lehim, yeni kablolar. Sağ: bilgisayardan yeniden programla!
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                     33 / 51
+PLD nedir?
+
+   ■ PLD: Programlanabilir Lojik Entegre
+   ■ İçinde hazır kapılar var; hangi kapının hangi                Benzetme
+     girişe bağlanacağını biz seçeriz                           Hazır Lego parçaları: parçalar
+   ■ Aynı çip, programına göre farklı işler yapar                 fabrikadan gelir, modeli biz
+   ■ Yanlış mı oldu? Silinebilen türlerde yeniden                 kurarız.
+     programla                                                     Sabit lojik (74xx) ise
+                                                                   yapıştırılmış bir maket: tek bir
+                                                                   şekli vardır.
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                        34 / 51
+Hatırlayalım: önce VE’ler, sonra VEYA
+
+
+                                       Her lojik fonksiyon iki katmanla yazılabilir: önce VE'ler, sonra VEYA.
+
+
+               A                                                   A·B
+                                                   VE
+              B
+                                                                               VEYA                F = A·B + C
+               C
+
+                                             1. katman: VE                2. katman: VEYA
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                 35 / 51
+PLD çizimini okumak: ✖ işaretleri
+
+
+                     Bildiğimiz çizim                                                PLD çizimi
+                                                                       A                 B               C
+
+
+                                                                                                                  = bağlı
+                                                                   A       A         B       B       C        C
+            A
+            B                                                                                                     işaretsiz
+            C                                                                                                     = bağlı değil
+
+
+                          F = ABC                                                        F = ABC
+                    kapıya 3 ayrı tel girer                                    tek yatay tel + ✕ işaretleri
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                                  36 / 51
+ HIZLI SORU            Hızlı soru 4
+
+
+                                           A                   B           C
+
+
+
+                                       A       A           B       B   C       C
+
+
+                                                                                                F=?
+
+         Şekildeki VE kapısının çıkışı F nedir? Parmakla oylayın
+
+         A) AB̄C                               B) ĀB C̄                       C) Ā + B + C̄         D) A + B̄ + C
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                      37 / 51
+ HIZLI SORU            Hızlı soru 4
+
+
+                                           A                   B           C
+
+
+
+                                       A       A           B       B   C       C
+
+
+                                                                                                F=?
+
+         Şekildeki VE kapısının çıkışı F nedir? Parmakla oylayın
+
+         A) AB̄C                               B) ĀB C̄                       C) Ā + B + C̄         D) A + B̄ + C
+
+         Cevap: B
+
+         ✖ işaretleri Ā, B ve C̄ tellerinde; VE kapısı bunları çarpar: F = ĀB C̄ .
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                      37 / 51
+Üç temel yapı: PROM, PLA, PAL
+
+
+                           PROM                                           PLA               PAL / GAL
+                            girişler                                     girişler               girişler
+
+
+                         AND dizisi                                   AND dizisi             AND dizisi
+                             sabit                                 programlanabilir        programlanabilir
+
+
+
+                          OR dizisi                                    OR dizisi              OR dizisi
+                      programlanabilir                             programlanabilir              sabit
+
+
+                            çıkışlar                                     çıkışlar               çıkışlar
+
+
+
+                   AND = tam kod çözücü                             En esnek; çarpım      Hızlı ve ucuz; çıkış
+                     (tüm mintermler)                              terimleri paylaşılır   başına terim sınırlı
+
+
+
+     Fark: hangi dizi programlanabilir? En çok kullanılan: PAL ve onun silinebilir hâli GAL.
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                 38 / 51
+PAL örneği
+
+
+                                        A                  B               C
+
+
+
+                                    A       A          B       B       C       C
+
+                         P1
+                                                                                                      F1   F1 = AB + C
+                         P2
+                                                                                                           AB iki kez yazıldı
+                                                                                                           (OR sabit: paylaşım yok)
+                         P3
+                                                                                                      F2   F2 = AB + BC
+                         P4
+
+
+
+                                                AND dizisi: programlanabilir       OR dizisi: sabit
+
+
+
+
+     VE dizisine ✖ koyarak çarpımları seçeriz; VEYA kapıları sabittir.
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                                      39 / 51
+ ETKİNLİK · 8 dk            PAL’ı programla
+
+                                                  A                  B               C
+
+
+
+                                              A       A          B       B       C       C
+
+                                      P1                                                                      F1 = AB + C
+                                                                                                         F1
+                                      P2
+
+
+                                      P3
+                                                                                                              F2 = AC
+                                                                                                         F2
+                                      P4
+
+
+
+                                                          AND dizisi: siz programlayın       OR: sabit
+
+
+
+
+         Etkinlik kâğıdında · eşli çalışın
+
+         F1 ve F2 için gereken ✖ işaretlerini koyun. İpucu: her satır bir VE kapısı;
+         kullanmadığınız satırı boş bırakın.
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                            40 / 51
+ ETKİNLİK · 8 dk            PAL’ı programla
+
+                                                  A                  B               C
+
+
+
+                                              A       A          B       B       C       C
+
+                                      P1                                                                      F1 = AB + C
+                                                                                                         F1
+                                      P2
+
+
+                                      P3
+                                                                                                              F2 = AC
+                                                                                                         F2
+                                      P4
+
+
+
+                                                          AND dizisi: siz programlayın       OR: sabit
+
+
+
+
+         Etkinlik kâğıdında · eşli çalışın
+
+         F1 ve F2 için gereken ✖ işaretlerini koyun. İpucu: her satır bir VE kapısı;
+         kullanmadığınız satırı boş bırakın.
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                            40 / 51
+PLD ailesi
+
+
+                                                          PLD: Programlanabilir Lojik Entegre
+
+
+
+                       SPLD (basit)                                 CPLD (karmaşık)                           FPGA
+                         onlarca kapı                               yüzlerce–binlerce kapı           binlerce–milyonlarca LUT
+
+
+
+            PROM        PLA         PAL        GAL                  PAL benzeri blokların             LUT + flip-flop hücreleri,
+                                                                    programlanabilir ara                 blok RAM, DSP, ...
+                                                                    bağlantıyla birleşimi            (çoğunlukla SRAM tabanlı)
+
+
+
+                                                           kapasite, esneklik ve karmaşıklık artar
+
+
+     GAL: silinip yeniden programlanabilen PAL (içinde EEPROM hücreleri var). 2. dersteki
+     silinebilir ROM teknolojisi burada da karşımıza çıkıyor!
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                                   41 / 51
+CPLD: birkaç PAL tek çipte
+
+
+
+                                   Fonksiyon bloğu 1                                                       Fonksiyon bloğu 3
+                                                makrohücre                                                             makrohücre
+                G/Ç                             makrohücre                                                             makrohücre   G/Ç
+                                  AND                                                                     AND
+                                                makrohücre                                                             makrohücre
+                                                makrohücre                                                             makrohücre
+                                                                       Programlanabilir
+                                                                         ara bağlantı
+                                                                           matrisi
+
+                                   Fonksiyon bloğu 2                          (PIA)                        Fonksiyon bloğu 4
+                                                makrohücre                                                             makrohücre
+                G/Ç                             makrohücre                                                             makrohücre   G/Ç
+                                  AND                                                                     AND
+                                                makrohücre                                                             makrohücre
+                                                makrohücre                                                             makrohücre
+
+
+                                        Kalıcı yapılandırma (EEPROM/Flash): açılır açılmaz çalışır · gecikme öngörülebilir
+
+
+
+     Elektrik kesilse de programını unutmaz; açılır açılmaz çalışır.
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                                          42 / 51
+FPGA: binlerce küçük blok
+
+
+                                                                                            CLB: mantık bloğu
+                                                                                            (LUT + flip-flop)
+
+                                CLB            CLB                        CLB         CLB
+                                                                                            Anahtar kutusu
+
+
+                                                               Blok RAM
+                                                                                            (bağlantı noktası)
+                                                                                DSP
+                                                                                            Yönlendirme
+                                CLB            CLB                        CLB         CLB   kanalları
+
+                                                                                            Blok RAM
+                                                                                            (hafıza)
+
+                                CLB            CLB                        CLB         CLB   DSP
+
+
+                                                               Blok RAM
+                                                                                            (hızlı çarpıcı)
+
+                                                                                DSP
+                                                                                            G/Ç blokları
+                                                                                            (IOB)
+                                CLB            CLB                        CLB         PLL
+                                                                                            PLL
+                                                                                            (saat üretimi)
+
+
+
+
+     Bloklar ve aralarındaki yollar programlanır: Lego parçalarından koca bir şehir kurmak
+     gibi.
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                                 43 / 51
+ EK      FPGA’nın küçük bloğu = küçük bir ROM tablosu
+
+
+
+                                                            küçük tablo (8 satır)
+                                                            ABC                F
+                                                            000                0
+              A                                                                           Tabloyu
+                                                            001                0         değiştir →
+              B                                             010                0         fonksiyon
+                                                                                    F     değişir!
+                                                            011                1
+              C                                             100                0
+                                                            101                1
+                                                                                        (örnek: çoğunluk
+                                                            110                1
+                                                                                           fonksiyonu)
+                                                            111                1
+
+
+
+     Birinci dersteki fikir: ROM = doğruluk tablosu. FPGA bu küçük tablolardan binlercesini
+     içerir.
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                           44 / 51
+CPLD mi, FPGA mı?
+
+
+                                             CPLD                         FPGA
+
+     Büyüklük                                küçük–orta                   çok büyük
+     Elektrik kesilince                      programı unutmaz             çoğunlukla unutur, açılışta
+                                                                          yükler
+     Açılış                                 hemen çalışır               yükleme için kısa bir bekleme
+     Örnek iş                               adres çözme, basit kontrol   görüntü işleme, haberleşme
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                          45 / 51
+Nerelerde kullanılıyor?
+
+
+     Haberleşme                                               Sanayi ve otomotiv    Görüntü ve ses
+                                                                                       kameralar, tıbbi
+       baz istasyonları, ağ                                       motor kontrolü,
+                                                                                        görüntüleme,
+         cihazları, uydu                                            robotlar, test
+                                                                                       profesyonel ses
+             alıcıları                                                cihazları
+                                                                                           cihazları
+
+                  Ayrıca: yeni bir çip üretilmeden önce tasarımı FPGA üzerinde denemek.
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                          46 / 51
+ ETKİNLİK · 4 dk            Hangi PLD?
+
+
+     #      İhtiyaç                                                        Seçim
+
+     1      3 girişli küçük bir fonksiyon; tasarım sık değişebilir
+     2      Açılır açılmaz çalışması gereken orta büyüklükte bir kontrol
+            devresi
+     3      Kamera görüntüsünü anında işleyen çok büyük bir devre
+     4      Hiç değişmeyecek, tek bir basit fonksiyon
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                    47 / 51
+ ETKİNLİK · 4 dk            Hangi PLD?
+
+
+     #      İhtiyaç                                                        Seçim
+
+     1      3 girişli küçük bir fonksiyon; tasarım sık değişebilir       GAL
+     2      Açılır açılmaz çalışması gereken orta büyüklükte bir kontrol
+            devresi
+     3      Kamera görüntüsünü anında işleyen çok büyük bir devre
+     4      Hiç değişmeyecek, tek bir basit fonksiyon
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                    47 / 51
+ ETKİNLİK · 4 dk            Hangi PLD?
+
+
+     #      İhtiyaç                                                        Seçim
+
+     1      3 girişli küçük bir fonksiyon; tasarım sık değişebilir       GAL
+     2      Açılır açılmaz çalışması gereken orta büyüklükte bir kontrol   CPLD
+            devresi
+     3      Kamera görüntüsünü anında işleyen çok büyük bir devre
+     4      Hiç değişmeyecek, tek bir basit fonksiyon
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                    47 / 51
+ ETKİNLİK · 4 dk            Hangi PLD?
+
+
+     #      İhtiyaç                                                        Seçim
+
+     1      3 girişli küçük bir fonksiyon; tasarım sık değişebilir       GAL
+     2      Açılır açılmaz çalışması gereken orta büyüklükte bir kontrol   CPLD
+            devresi
+     3      Kamera görüntüsünü anında işleyen çok büyük bir devre          FPGA
+     4      Hiç değişmeyecek, tek bir basit fonksiyon
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                    47 / 51
+ ETKİNLİK · 4 dk            Hangi PLD?
+
+
+     #      İhtiyaç                                                        Seçim
+
+     1      3 girişli küçük bir fonksiyon; tasarım sık değişebilir       GAL
+     2      Açılır açılmaz çalışması gereken orta büyüklükte bir kontrol   CPLD
+            devresi
+     3      Kamera görüntüsünü anında işleyen çok büyük bir devre          FPGA
+     4      Hiç değişmeyecek, tek bir basit fonksiyon                     74xx kapılar ya da
+                                                                            PAL
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                 47 / 51
+ ETKİNLİK · 4 dk            Final: beş soruda bugün
+
+
+     #      Soru                                                   Cevap
+
+     1      Elektrik kesilince bilgisi silinen hafıza?
+     2      3 adres hattı kaç çekmece seçer?
+     3      Tek bir baytı silinebilen ROM?
+     4      USB bellekte hangi hafıza var?
+     5      PAL’da hangi dizi programlanır?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik           48 / 51
+ ETKİNLİK · 4 dk            Final: beş soruda bugün
+
+
+     #      Soru                                                   Cevap
+
+     1      Elektrik kesilince bilgisi silinen hafıza?             RAM
+     2      3 adres hattı kaç çekmece seçer?
+     3      Tek bir baytı silinebilen ROM?
+     4      USB bellekte hangi hafıza var?
+     5      PAL’da hangi dizi programlanır?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik           48 / 51
+ ETKİNLİK · 4 dk            Final: beş soruda bugün
+
+
+     #      Soru                                                   Cevap
+
+     1      Elektrik kesilince bilgisi silinen hafıza?             RAM
+     2      3 adres hattı kaç çekmece seçer?                       8
+     3      Tek bir baytı silinebilen ROM?
+     4      USB bellekte hangi hafıza var?
+     5      PAL’da hangi dizi programlanır?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik           48 / 51
+ ETKİNLİK · 4 dk            Final: beş soruda bugün
+
+
+     #      Soru                                                   Cevap
+
+     1      Elektrik kesilince bilgisi silinen hafıza?             RAM
+     2      3 adres hattı kaç çekmece seçer?                       8
+     3      Tek bir baytı silinebilen ROM?                         EEPROM
+     4      USB bellekte hangi hafıza var?
+     5      PAL’da hangi dizi programlanır?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik            48 / 51
+ ETKİNLİK · 4 dk            Final: beş soruda bugün
+
+
+     #      Soru                                                   Cevap
+
+     1      Elektrik kesilince bilgisi silinen hafıza?             RAM
+     2      3 adres hattı kaç çekmece seçer?                       8
+     3      Tek bir baytı silinebilen ROM?                         EEPROM
+     4      USB bellekte hangi hafıza var?                         Flash
+     5      PAL’da hangi dizi programlanır?
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik            48 / 51
+ ETKİNLİK · 4 dk            Final: beş soruda bugün
+
+
+     #      Soru                                                   Cevap
+
+     1      Elektrik kesilince bilgisi silinen hafıza?             RAM
+     2      3 adres hattı kaç çekmece seçer?                       8
+     3      Tek bir baytı silinebilen ROM?                         EEPROM
+     4      USB bellekte hangi hafıza var?                         Flash
+     5      PAL’da hangi dizi programlanır?                        VE (AND) dizisi
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                     48 / 51
+Çıkış kartı: 3 – 2 – 1
+
+
+     3                                                         2                         1
+
+         Bugün öğrendiğin                                        Hâlâ merak ettiğin   En çok hoşuna giden
+              3 şey                                                    2 soru               1 benzetme
+
+
+         Küçük bir kâğıda yazıp çıkarken teslim edin. Sorularınız bir sonraki dersin başında
+                                            cevaplanacak.
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                            49 / 51
+Özet: bugün ne öğrendik?
+
+
+     Hafızalar                                                     Programlanabilir lojik
+      ■ Hafıza = numaralı çekmeceler                               ■ PLD: hazır kapılar, bağlantıları biz
+        (adres → veri)                                                seçeriz
+      ■ RAM unutur, ROM unutmaz                                    ■ ✖ = bağlantı var; VE’ler → VEYA
+      ■ Mask ROM → PROM → EPROM →                                  ■ PAL/GAL: küçük işler; CPLD: orta;
+        EEPROM → Flash: yeniden yazmak                               FPGA: çok büyük
+        gittikçe kolay                                             ■ FPGA’nın blokları küçük ROM
+      ■ Silinebilir ROM’lar elektronları                             tabloları gibidir
+        tuzakta saklar
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                             50 / 51
+ EK      Daha fazlası için
+
+
+       ■ Bu sununun ayrıntılı sürümü: yüzer kapılı MOSFET, NOR/NAND flash, SLC–QLC, GAL makrohücresi,
+           LUT ve tasarım akışı
+       ■ T. L. Floyd — Digital Fundamentals (hafıza ve programlanabilir lojik bölümleri)
+       ■ M. M. Mano, M. D. Ciletti — Digital Design (ROM, PLA, PAL bölümleri)
+       ■ Veri sayfaları: Microchip 24LC256 (EEPROM), Winbond W25Q64 (Flash), Lattice GAL16V8
+
+
+
+
+ROM Hafızalar ve Programlanabilir Lojik | Programlanabilir lojik                                    51 / 51
+

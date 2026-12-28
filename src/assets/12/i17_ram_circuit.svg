@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/PR-SVG-20010719/DTD/svg10.dtd">
+<svg width="18cm" height="13cm" viewBox="-21 13 357 258" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <g>
+    <rect style="fill: #ffffff" x="120" y="140" width="30" height="40"/>
+    <rect style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x="120" y="140" width="30" height="40"/>
+  </g>
+  <g>
+    <rect style="fill: #ffffff" x="30" y="60" width="60" height="40"/>
+    <rect style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x="30" y="60" width="60" height="40"/>
+  </g>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x1="90" y1="70" x2="120" y2="70"/>
+  <polyline style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" points="40,60 40,50 30,50 30,20 90,20 90,50 80,50 80,60 "/>
+  <text style="fill: #000000;text-anchor:start;font-size:12.8;font-family:sanserif;font-style:normal;font-weight:normal" x="33.5" y="75">
+    <tspan x="33.5" y="75">A</tspan>
+  </text>
+  <text style="fill: #000000;text-anchor:start;font-size:12.8;font-family:sanserif;font-style:normal;font-weight:normal" x="76.5" y="75.5">
+    <tspan x="76.5" y="75.5">A</tspan>
+  </text>
+  <g>
+    <rect style="fill: #ffffff" x="30" y="100" width="60" height="40"/>
+    <rect style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x="30" y="100" width="60" height="40"/>
+  </g>
+  <g>
+    <rect style="fill: #ffffff" x="30" y="140" width="60" height="40"/>
+    <rect style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x="30" y="140" width="60" height="40"/>
+  </g>
+  <g>
+    <rect style="fill: #ffffff" x="30" y="180" width="60" height="40"/>
+    <rect style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x="30" y="180" width="60" height="40"/>
+  </g>
+  <text style="fill: #000000;text-anchor:start;font-size:12.8;font-family:sanserif;font-style:normal;font-weight:normal" x="45.5" y="37">
+    <tspan x="45.5" y="37">RAM</tspan>
+  </text>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke-dasharray: 4; stroke: #000000" x1="60" y1="150" x2="60" y2="170"/>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke-dasharray: 4; stroke: #000000" x1="20" y1="140" x2="20" y2="180"/>
+  <g>
+    <rect style="fill: #ffffff" x="120" y="60" width="30" height="40"/>
+    <rect style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x="120" y="60" width="30" height="40"/>
+  </g>
+  <text style="fill: #000000;text-anchor:start;font-size:12.8;font-family:sanserif;font-style:normal;font-weight:normal" x="131" y="73">
+    <tspan x="131" y="73">1</tspan>
+  </text>
+  <g>
+    <rect style="fill: #ffffff" x="120" y="100" width="30" height="40"/>
+    <rect style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x="120" y="100" width="30" height="40"/>
+  </g>
+  <g>
+    <rect style="fill: #ffffff" x="120" y="180" width="30" height="40"/>
+    <rect style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x="120" y="180" width="30" height="40"/>
+  </g>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke-dasharray: 4; stroke: #000000" x1="135" y1="150" x2="135" y2="170"/>
+  <polyline style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" points="110,40 110,210 120,210 "/>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x1="110" y1="90" x2="120" y2="90"/>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x1="110" y1="130" x2="120" y2="130"/>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x1="90" y1="110" x2="120" y2="110"/>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x1="90" y1="190" x2="120" y2="190"/>
+  <text style="fill: #000000;text-anchor:start;font-size:12.8;font-family:sanserif;font-style:normal;font-weight:normal" x="103" y="34">
+    <tspan x="103" y="34">EN</tspan>
+  </text>
+  <text style="fill: #000000;text-anchor:middle;font-size:10.16;font-family:sanserif;font-style:normal;font-weight:normal" x="148" y="22.5">
+    <tspan x="148" y="22.5">Ouput</tspan>
+    <tspan x="148" y="35.2">enabling</tspan>
+    <tspan x="148" y="47.9">(reading)</tspan>
+  </text>
+  <text style="fill: #000000;text-anchor:start;font-size:12.8;font-family:sanserif;font-style:normal;font-weight:normal" x="139.5" y="85">
+    <tspan x="139.5" y="85">∇</tspan>
+  </text>
+  <text style="fill: #000000;text-anchor:middle;font-size:10.16;font-family:sanserif;font-style:normal;font-weight:normal" x="128.5" y="93.5">
+    <tspan x="128.5" y="93.5">EN</tspan>
+  </text>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x1="150" y1="80" x2="220" y2="80"/>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x1="150" y1="200" x2="220" y2="200"/>
+  <polyline style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" points="160,200 160,230 20,230 20,200 30,200 "/>
+  <polyline style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" points="190,120 190,260 -10,260 -10,120 30,120 "/>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" x1="150" y1="120" x2="220" y2="120"/>
+  <polyline style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" points="200,80 200,270 -20,270 -20,80 30,80 "/>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke-dasharray: 4; stroke: #000000" x1="81" y1="234.5" x2="81" y2="254.5"/>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke-dasharray: 4; stroke: #000000" x1="164.5" y1="216.5" x2="184.5" y2="216.5"/>
+  <line style="fill: none; fill-opacity:0; stroke-width: 2; stroke-dasharray: 4; stroke: #000000" x1="-6.25" y1="214.9" x2="13.75" y2="214.9"/>
+  <polyline style="fill: none; fill-opacity:0; stroke-width: 2; stroke: #000000" points="230,70 240,80 240,130 250,140 240,150 240,200 230,210 "/>
+  <text style="fill: #000000;text-anchor:start;font-size:10.16;font-family:sanserif;font-style:normal;font-weight:normal" x="260" y="140">
+    <tspan x="260" y="140">Data terminals</tspan>
+    <tspan x="260" y="152.7">(input/output)</tspan>
+  </text>
+</svg>
