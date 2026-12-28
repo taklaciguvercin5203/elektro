@@ -21,14 +21,19 @@ import i10 from '/src/assets/12/i20_gal.jpg';
 import i11 from '/src/assets/12/i21_fpga.jpg';
 import i12 from '/src/assets/12/i15_fpga_structure.svg';
 import i13 from '/src/assets/12/eeprom.png';
+import i14 from '/src/assets/12/mosfet_transistor.png';
+import i15 from '/src/assets/12/pld_handout.png';
+import i16 from '/src/assets/12/pal_scheme.svg';
+import i17 from '/src/assets/12/gal_scheme.jpg';
 
-## Hayal Et: Eğer Hafızan Silinirse Ne Olur?
 
-Bir sabah uyanın ve telefonunuzdaki tüm fotoğraflar, rehber numaraları ve mesajlar kaybolmuş olsun. Bilgisayarınız açılışta donmuş çünkü işletim sisteminin ne olduğunu unutmuş. Mikrodalga fırının saati sıfırlanmış, araç anahtarının kodu silinmiş.
+## Hafızan Silinirse Ne Olur?
 
-Neden? Çünkü hepsinin hafızası "elektrik kesildiği anda silinen" bir türe yazılmış.
+Bir sabah uyanın ve telefonunuzdaki tüm fotoğraflar, rehber numaraları ve mesajlar kaybolmuş olsun. Bilgisayarınız açılışta donmuş çünkü işletim sisteminin ne olduğunu unutmuş. Mikrodalga fırının saati sıfırlanmış, araç anahtarının kodu silinmiş. Hatta sizinde hafızanız silinmiş telefonunuzun, bilgisayarınızın, mikro dalganızın, arbanızın olduğunu unutmuşssunuz.
 
-Bu senaryo biraz abartılı gelebilir ama hafızanın ne kadar önemli olduğunu anlamak için iyidir. Bir bilgisayar, akıllı telefon veya mikrodalga fırın çalışırken ne yaptığını, hangi ayarları kullandığını ve ne zaman ne yapacağını saklamalıdır. Aksi takdirde her yeniden başlatıldığında sıfırdan öğrenmek zorunda kalır.
+**Neden?** Çünkü hepsinin hafızası "elektrik kesildiği anda silinen" bir türe yazılmış. Eğer insan beynide aynı şekilde programlansaydı her uyandığında unuturdu.
+
+Bu senaryo biraz abartılı gelebilir ama hafızanın ne kadar önemli olduğunu anlamak için iyidir. Bir bilgisayar, akıllı telefon veya mikrodalga fırın çalışırken ne yaptığını, hangi ayarları kullandığını ve ne zaman ne yapacağını saklamalıdır. Mesela beyniniz şuan ne yaptığını unuttuğu zamanlardaki yaşadığımız afallamalar buna örnektir. Elektronik ne zaman ne yapacağını saklamadıları takdirde her yeniden başlatıldığında sıfırdan öğrenmek zorunda kalır.
 
 Tam bu noktada devreye girer: **Hafıza** ve **ROM**.
 
@@ -38,7 +43,7 @@ Tam bu noktada devreye girer: **Hafıza** ve **ROM**.
 
 ### Hafıza = Numaralı Çekmeceler
 
-Hayal et ki evinizde büyük bir ofis arşivi var. Bu arşivde binlerce numaralı çekmece var ve her çekmecenin içinde bir not kağıdı. Birine "10 numaralı çekmeceyi aç" derseniz, o çekmeceyi bulup içindeki kağıdı okur. Bu, **adres** ve **veri** kavramıyla tamamen aynı şeydir.
+Hayal edin evinizde büyük bir ofis arşivi var. Bu arşivde binlerce numaralı çekmece var ve her çekmecenin içinde bir not kağıdı. Birine "10 numaralı çekmeceyi aç" derseniz, o çekmeceyi bulup içindeki kağıdı okur. Bu, **adres** ve **veri** kavramıyla tamamen aynı şeydir.
 
 Bilgisayar hafızaya "çekmece numarası 10'u aç" der (adres gönderir), hafıza o çekmecedeki notu verir (veri çıkar).
 
@@ -69,27 +74,41 @@ Toplam kapasite ise:
 
 **Kapasite = Çekmece Sayısı × Çekmecedeki Bit Sayısı**
 
-Örnek: 2 adres hattı (4 çekmece) ve her çekmecede 4 bit varsa, toplam kapasite = 4 × 4 = **16 bit**.
+**Örnek:** 2 adres hattı (4 çekmece) ve her çekmecede 4 bit varsa, toplam kapasite = 4 × 4 = **16 bit**.
 
 ### ROM: Adres Girer, Veri Çıkar
 
 ROM, aslında **önceden yazılmış bir tablodur**. Adres hangi satırı seçerse, o satırdaki veri çıkar.
 
-| Adres | Veri | Anlamı |
+Bu tablo, ROM içinde tutulan bir **Arama Tablosu (Look-Up Table - LUT)** örneğidir. Sayıların karesi doğrudan önceden hesaplanıp belleğe kaydedilen çıktıyı ifade eder.
+
+**Adres:** (00, 01, 10, 11), İşleme giren sayı (0, 1, 2, 3)
+
+**Veri:** (0000, 0001, 0100, 1001): O sayının karesinin 4-bitlik ikili (binary) karşılığı 
+
+**Anlam:** İkili verinin onluk sistemdeki değeri **(0<sup>2</sup>=0, 1<sup>2</sup>=1, 2<sup>2</sup>=4, 3<sup>2</sup>=9)**
+
+| Adres | Veri | Anlam |
 | :--- | :--- | :--- |
 | `00` | `0000` | 0² = 0 |
 | `01` | `0001` | 1² = 1 |
 | `10` | `0100` | 2² = 4 |
 | `11` | `1001` | 3² = 9 |
 
-Adres `10` verildiğinde çıkış `0100` olur (sayı 4). Bu tablo fabrika aşamasında ya da kullanıcı tarafından "programlanabilir".
+Kısacası; "bana 3 (11) adresindeki veriyi ver" dendiğinde devre hiçbir hesap yapmadan doğrudan 3<sup>2</sup>=9 (1001) sonucunu döndürür. İstersek bunun yerine sinüs, kosinüs değerleri veya LED karakter desenleri gibi başka veriler de konabilir; kare alma sadece konuyu anlamak için seçilmiş basit bir matematiksel işlemdir.
 
-### ROM'un İçi: Diyotlu Tablo
+Adres `10` verildiğinde çıkış `0100` olur (sayı 4). Bu tablo fabrika aşamasında ya da kullanıcı tarafından "programlanabilir". Bir veya birden fazla kez programlanır sonrasında değiştirmek ROM'un türlerine göre farklılık gösterir.
+
+### ROM'un İçi
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.5rem; align-items: center; margin-block: 1.25rem;">
 <div style="margin: 0;">
 
-ROM'un içinde bir matris vardır; kesişimlerde diyot varsa `1`, yoksa `0` okunur. Hayal et ki çapraz çizgili bir tablo var: yatay hatlar adres hattını, dikey hatlar veri hattını temsil eder. Kesişim noktasında bir diyot varsa o noktadan akım geçer ve `1` okunur. Diyot yoksa akım geçmez ve `0` okunur.
+**ROM'un içinde bir matris vardır;**
+
+**Diyot matrisi**, ROM'un mantığını adres ve veri hatlarının kesişim noktalarını anlamak için kullanılan en basit ve en eski fiziksel yöntemdir. Modern bellek çiplerinde ise diyot yerine çok daha farklı yarı iletken yapılar kullanılır.
+
+Matrisde kesişimlerde diyot varsa `1`, yoksa `0` okunur. Hayal edin çapraz çizgili bir tablo var: yatay hatlar adres hattını, dikey hatlar veri hattını temsil eder. Kesişim noktasında bir diyot varsa o noktadan akım geçer ve `1` okunur. Diyot yoksa akım geçmez ve `0` okunur.
 
 </div>
 <figure style="margin: 0; text-align: center;">
@@ -115,7 +134,7 @@ Diyelim ki bir trafik lambası için ROM programlayacağız. Trafik lambası ü�
 | `10` | `001` | Yeşil |
 | `11` | `010` | Sarı |
 
-`1` olan kesişimlere diyot konur, `0` olanlara konulmaz. ROM artık her adrese göre doğru lambayı yakar.
+`1` olan kesişimlere diyot konur, `0` olanlara konulmaz. ROM artık her adrese göre doğru lambayı yakar. Diyot matrisi kullanarak programlarsak şu şekilde olur:
 
 <figure style="margin: 1.5rem auto; text-align: center;">
   <Image
@@ -132,25 +151,27 @@ Diyelim ki bir trafik lambası için ROM programlayacağız. Trafik lambası ü�
 
 **Mask ROM:** Fabrika aşamasında yazılır. Müşteri `.hex` dosyası gönderir, üretici hazırlar, fabrika binlerce çip üretir. Çok büyük adette birim maliyet en düşük olur ama hata çıkarsa düzeltilemez (kitap basıldıktan sonra yazım hatası düzeltilemez gibi).
 
-**PROM:** Kullanıcı tarafından bir kez yazılır. Programlamadan önce tüm hücreler `1`'dir. Programlayıcı, `0` olacak hücreye yüksek akım darbesi verir ve sigorta erer. `0 → 1` geri dönüşü yok: tükenmez kalemle yazmak gibi, bir kez yazılır.
+**PROM:** Kullanıcı tarafından bir kez yazılır. Programlamadan önce tüm hücreler `1`'dir. Programlayıcı, `0` olacak hücreye yüksek akım darbesi verir ve sigorta erir. `0 → 1` geri dönüşü yok: tükenmez kalemle yazmak gibi, bir kez yazılır.
 
 ---
 
 ## 2. Silinebilir ROM'lar
 
-PROM bir kez yazılıp değiştirilemezse ne yaparız? İşte 2. ders burada başlıyor: silinebilir ROM'lar.
+Hay Allah! PROM'u yanlış yazdık değiştiremiyoruz ne yaparız? 
+
+İşte 2. bölüm bunlardan bahsediyor: silinebilir ROM'lar.
 
 ### ROM Ailesi: Beş Kardeş
 
 Hepsi kalıcı hafızadır (elektrik kesilince bilgi silinmez). Farkları yazma ve silme yöntemlerinde gizlidir.
 
-| Tür | Benzetme | Silinir mi? | Nasıl Silinir? | Örnek |
-| :--- | :--- | :--- | :--- | :--- |
-| **Mask ROM** | Basılı kitap | Hayır | — | Oyun kartuşu, hesap makinesi |
-| **PROM** | Tükenmez kalem | Hayır | — | Eski cihazlar |
-| **EPROM** | Kara tahta | Evet | UV ışıkla, tüm çip | Eski kartlar, deney setleri |
-| **EEPROM** | Kurşun kalem + silgi | Evet | Elektrikle, bayt bayt | Klima ayarları, araç anahtarı kodu |
-| **Flash** | Beyaz tahta | Evet | Elektrikle, blok blok | USB bellek, SD kart, SSD, telefon hafızası |
+| Tür |  Silinir mi? | Nasıl Silinir? | Örnek |
+| :--- | :--- | :--- | :--- |
+| **Mask ROM**  | Hayır | — | Oyun kartuşu, hesap makinesi |
+| **PROM**  | Hayır | — | Eski cihazlar |
+| **EPROM**  | Evet | UV ışıkla, tüm çip | Eski kartlar, deney setleri |
+| **EEPROM**  | Evet | Elektrikle, bayt bayt | Klima ayarları, araç anahtarı kodu |
+| **Flash**  | Evet | Elektrikle, blok blok | USB bellek, SD kart, SSD, telefon hafızası |
 
 ### Elektron Tuzağı Sırrı
 
@@ -159,9 +180,113 @@ Silinebilir ROM'ların temeli **elektron tuzağı**dır. Yalıtkanla çevrili k�
 - **Tuzak boş:** okunan bit = `1`
 - **Tuzakta elektron var:** okunan bit = `0`
 
-<Aside type="tip" title="Elektron Tuzağı">
-  Elektronlar yalıtkanla çevrili tuzakta yıllarca kalır, elektrik kesilse bile. Silmek = elektronları tuzaktan çıkarmak.
-</Aside>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.5rem; align-items: center; margin-block: 1.25rem;">
+<div style="margin: 0;">
+
+**Aslında tamamen özel bir transistördür!** Standart MOSFET'ten türetilmiş ancak kendine özgü yapısıyla ayrı bir transistör türü olarak kabul edilir teknik adıyla **Floating-Gate MOSFET — Yüzer Kapılı MOSFET**'dir. Yani "tuzak" (Floating Gate) transistörün içine yerleştirilmiş ekstra bir katmandır.
+
+</div>
+<figure style="margin: 1.5rem auto; text-align: center;">
+  <Image
+    src={i5}
+    alt="Floating-Gate MOSFET Elektron Tuzağı"
+    quality="mid"
+    loading="lazy"
+    style="display: block; width: 100%; max-width: 700px; height: auto; margin: 0 auto; border-radius: 0.5rem;background-color: #ffffff"
+  />
+  <figcaption style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">Floating-Gate MOSFET</figcaption>
+</figure>
+</div>
+
+**Görseldeki Transistörün Parçaları:**
+
+Standart bir MOSFET transistöründe **Source (Kaynak)**, **Drain (Savak)**, **Gövde (p-tipi silikon)** ve bir tane **Gate (Kapı)** bulunur. Flash ve EEPROM gibi silinebilir ROM'lar da araya ikinci bir kapı eklenir:
+
+**p-tipi Gövde (Alttaki turuncu-krem taban):** Transistörün üzerine kurulduğu silikon temeldir. Normalde elektrik akımını iletmez
+
+**n-tipi Bölgeler (Source ve Drain):** Elektronların bol olduğu iki uçtur. Amacımız bu iki uç arasından (Source'tan Drain'e) akım geçirip geçirmemeyi kontrol etmektir
+
+**Control Gate (Kırmızı üst kapı):** Dışarıdan voltaj verdiğimiz asıl kontrol ucudur
+
+**Floating Gate (Ortadaki küçük turuncu kutu):** Tamamen yalıtkan (Oxidschicht) içine gömülmüş, hiçbir kabloya bağlı olmayan iletken adadır (elektron tuzağı).
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.5rem; align-items: center; margin-block: 1.25rem;">
+<div style="margin: 0;">
+
+**Eğer ortada o küçük turuncu tuzak olmasaydı iş çok basitti:**
+
+Sağ taraftaki görsele odaklanırsak,
+  
+Üstteki siyah kapıya **(Control Gate) pozitif (+)** voltaj verirsin.
+  
+Bu pozitif voltaj, alttaki **p bölgesinin** yüzeyine elektronları çeker ve **Source** ile **Drain** arasında ince bir iletken köprü (kanal) oluşturur.
+  
+Köprü oluşunca akım akar **(transistör AÇIK)**. Voltajı kesince köprü kapanır **(transistör KAPALI)**.
+
+</div>
+<figure style="margin: 1.5rem auto; text-align: center;">
+  <Image
+    src={i14}
+    alt="Normal MOSFET"
+    quality="mid"
+    loading="lazy"
+    style="display: block; width: 100%; max-width: 700px; height: auto; margin: 0 auto; border-radius: 0.5rem;background-color: #ffffff"
+  />
+  <figcaption style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">MOSFET</figcaption>
+</figure>
+</div>
+
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.5rem; align-items: center; margin-block: 1.25rem;">
+<div style="margin: 0;">
+
+**Tuzak İşin İçine Girince Ne Değişiyor? (Okuma İşlemi)**
+
+**İşte zekice kısım burası:** Bu hücreden veri okumak istediğimizde, **kırmızı kapıya (Control Gate)** orta düzeyde, sabit bir "okuma voltajı" (örneğin +3V) uygularız ve S**ource'tan Drain'e akım akıyor mu?** diye bakarız.
+
+**Durum 1: Tuzak Boşsa (Bit = 1)**
+
+Yüzer kapıda negatif yük (elektron) yoktur.
+
+Kırmızı kapıya uyguladığımız +3V, doğrudan alttaki p bölgesine etki eder.
+    
+Köprü kolayca oluşur, Source ve Drain arasından akım akar.
+    
+Sensör akımı görür ve "Bu hücrede 1 var" der.
+  
+**Durum 2: Tuzakta Elektron Varsa (Bit = 0)**
+    
+Yüzer kapının içi eksi (-) yüklü elektronlarla doludur.
+    
+Kırmızı kapıya uyguladığımız +3V, bu eksi yükler tarafından perdelenir (nötrlenir). Aşağıdaki p bölgesine yeterli artı çekim gücü ulaşamaz.
+    
+Köprü oluşmaz, Source ve Drain arasından akım akmaz (transistör kapalı kalır).
+    
+Sensör akımın akmadığını görür ve "Bu hücrede 0 var" der.
+
+</div>
+<figure style="margin: 1.5rem auto; text-align: center;">
+  <Image
+    src={i5}
+    alt="Floating-Gate MOSFET Elektron Tuzağı"
+    quality="mid"
+    loading="lazy"
+    style="display: block; width: 100%; max-width: 700px; height: auto; margin: 0 auto; border-radius: 0.5rem;background-color: #ffffff"
+  />
+  <figcaption style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">Floating-Gate MOSFET</figcaption>
+</figure>
+</div>
+
+----
+
+**Elektronları O Tuzağa Nasıl Sokup Çıkarıyoruz? (Yazma ve Silme)**
+
+Normalde gri oksit tabakası **(Oxidschicht)** çok iyi bir yalıtkandır; okuma yaparken kullandığımız düşük voltajda elektronlar bu duvarı asla geçemez.
+
+**Yazma (1 --> 0):** Kırmızı kapıya çok yüksek pozitif voltaj (örneğin +12V ila +20V) verirsin. Bu güçlü elektrik alanı sayesinde elektronlar kuantum tünelleme (veya sıcak elektron enjeksiyonu) yoluyla yalıtkan duvarı delip geçer ve turuncu kutunun içine hapsolur. Voltajı kestiğinde duvar tekrar aşılmaz hale gelir ve elektronlar orada yıllarca kilitli kalır.
+
+**Silme (0 --> 1):** Bu sefer tam tersini yapıp alttaki gövdeye yüksek pozitif (veya kırmızı kapıya yüksek negatif) voltaj verirsin. Elektronlar geldikleri gibi yalıtkan duvardan geriye doğru fırlayıp **p** gövdesine kaçar ve tuzak boşalır.
+
 
 ### EPROM: UV Işıkla Silinir
 
@@ -170,7 +295,7 @@ Silinebilir ROM'ların temeli **elektron tuzağı**dır. Yalıtkanla çevrili k�
 
 EPROM ultraviyole ışıkla silinir. Çipteki kuvars cam penceresine 15–30 dakika UV ışığı tutulur, tüm çip silinir (hepsi `1` olur). Daha sonra programlayıcıyla yeniden yazılır.
 
-**Önemli ipucu:** Pencere bir etiketle kapatılır. Güneş ışığında da ultraviyole vardır; pencere açık kalırsa EPROM zamanla kendi kendine silinebilir.
+Eee güneşte'de UV ışınları var silermi? Evet zamanla kendi kendine silebilir bu tam bir felaket senaryosudur. Birşey çalışmıyorsa çalışmadığını kolayca anlarız, ama yanlış çalışıyorsa çok dikkatli olmazsak yanlış çalıştığını anlayamayız. Hatalı sonuçlar çıkarır verilerimizi kirletir, bozar ve siler buna engel olmak için pencereyi bir etiketle kapatırız.
 
 </div>
 <figure style="margin: 0; text-align: center;">
@@ -222,16 +347,6 @@ Flash, EEPROM'un hızlı ve ucuz kuzenidir. Silme blok blok yapılır (ör. 4 KB
   />
   <figcaption style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">AMIC A290011 Flash bellek yongası</figcaption>
 </figure>
-<figure style="margin: 0; text-align: center;">
-  <Image
-    src={i5}
-    alt="Yalıtkan katmanlar arasında yük tutan yüzer kapılı Flash bellek hücresi"
-    quality="mid"
-    loading="lazy"
-    style="display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; background-color: #ffffff; padding: 0.5rem; border-radius: 0.5rem;"
-  />
-  <figcaption style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">Yüzer kapılı Flash bellek hücresi</figcaption>
-</figure>
 </div>
 
 Nerede kullanılır? USB bellek, SD kart, SSD, telefonun hafızası, mikrodenetleyicilerin program belleği (Arduino, ESP32).
@@ -252,19 +367,11 @@ Nerede kullanılır? USB bellek, SD kart, SSD, telefonun hafızası, mikrodenetl
     alt="NAND Flash'ta 4 KiB sayfaların daha büyük silme blokları içinde gruplanması"
     quality="mid"
     loading="lazy"
-    style="display: block; width: 100%; max-width: 400px; height: auto; margin: 0 auto; border-radius: 0.5rem;"
+    style="display: block; width: 100%; max-width: 400px; height: auto; margin: 0 auto; border-radius: 0.5rem; background-color: #ffffff; padding:1rem"
   />
   <figcaption style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">NAND Flash sayfa ve blok yapısı</figcaption>
 </figure>
 </div>
-
-### Kim Ne Kadar Siler?
-
-| Tür | Silinen Miktar | Silme Yöntemi | Silme Birimi |
-| :--- | :--- | :--- | :--- |
-| **EPROM** | Tüm çip | UV ile, devre dışında | Tüm çip |
-| **EEPROM** | Tek bayt | Elektrikle, devre içinde | Tek bayt |
-| **Flash** | Bir blok / sektör | Elektrikle | Ör. SPI NOR: 4 KB sektör |
 
 ---
 
@@ -272,9 +379,9 @@ Nerede kullanılır? USB bellek, SD kart, SSD, telefonun hafızası, mikrodenetl
 
 ### Sabit Lojik vs Programlanabilir Lojik
 
-1. derste hafıza konusunu işledik. Şimdi lojik kapılarına geliyoruz. Sabit lojik devrelerde (74LS00, 74LS04, 74LS08, 74LS32, 74LS86, 74LS138, 74LS151, 74LS74 gibi 8 farklı entegre) her kapı sabit bir işe yarar. Devrenin görevini değiştirmek isterseniz yeni kart, yeni lehim, yeni kablo gerekir.
+Şimdi lojik kapılarına geliyoruz. Sabit lojik devrelerde **(74LS00, 74LS04, 74LS08, 74LS32, 74LS86, 74LS138, 74LS151, 74LS74 gibi 8 farklı entegre)** her kapı sabit bir işe yarar. Devrenin görevini değiştirmek isterseniz yeni kart, yeni lehim, yeni kablo gerekir.
 
-Programlanabilir lojikte ise tek bir entegre (ör. ATF22V10 GAL/PLD) tüm işi görebilir. Değişiklik = bilgisayardan yeniden programla.
+Programlanabilir lojikte ise tek bir entegre **(ör. ATF22V10 GAL/PLD)** tüm işi görebilir. **Değişiklik = bilgisayardan yeniden programlama**
 
 ### PLD Nedir?
 
@@ -309,6 +416,40 @@ PLD çiziminde `✖` işareti bağlantı var, işaretsiz yer bağlantı yok anla
 </figure>
 </div>
 
+
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '1.5rem', alignItems: 'center', marginBlock: '1.25rem' }}>
+  <div style={{ margin: 0 }}>
+    <figure style={{ margin: 0, textAlign: 'center' }}>
+      <Image
+        src={i15}
+        alt="PROM şeması önce Ve sonra Veya"
+        quality="mid"
+        loading="lazy"
+        style={{ display: 'block', width: '100%', maxWidth: '360px', height: 'auto', margin: '0 auto', borderRadius: '0.5rem' }}
+      />
+      <figcaption style={{ marginTop: '0.5rem', fontSize: '0.875rem', opacity: 0.8 }}>PROM Şeması </figcaption>
+    </figure>
+  </div>
+
+  <div>
+
+**Neden önce Ve sonra Veya?**
+
+Çünkü dijital elektronikte ve Boole cebrinde herhangi bir karmaşık lojik fonksiyonu standart, tek tip ve en verimli şekilde kurmanın yolu **Çarpımların Toplamı (SOP - Sum of Products)** biçimidir.
+
+Bir devrenin ne zaman çalışacağını (ne zaman 1 vereceğini) tarif ederken beynimiz doğal olarak önce senaryoları, sonra bu senaryoları "ya da" ile birleştirir.
+
+"Alarm çalsın (F = 1), eğer: (kapı açıksa VE sistem kuruluysa) VEYA (cam kırıldıysa VE sistem kuruluysa)."
+
+**Tüm senaryoları tek bir çıkışta birleştiren bağlaç ise VEYA kapısıdır (toplam).**
+
+  </div>
+</div>
+
+**Gözlerime inanamıyorum, tek girişli bir Ve kapısı!**
+
+Evet gözlerinize inanın ama anlatılmak istenen başka. Normalde yukarıdaki çizimdeki her bir **VE (AND)** kapısının **3** girişi, her bir **VEYA (OR)** kapısının ise **8** girişi vardır. Eğer mühendisler her bir kapıya ayrı ayrı **3'er ve 8'er** tane kablo çizseydi, şema yüzlerce çizginin birbirine girdiği okunmaz bir spagettiye dönerdi. Bunun yerine tek bir ortak hat (bus) çizilir:
+
 ### Üç Temel Yapı: PROM, PLA, PAL
 
 | Tür | AND Dizisi | OR Dizisi | Özellik |
@@ -317,18 +458,18 @@ PLD çiziminde `✖` işareti bağlantı var, işaretsiz yer bağlantı yok anla
 | **PLA** | Programlanabilir | Programlanabilir | En esnek; çarpım terimleri paylaşılır |
 | **PAL / GAL** | Programlanabilir | Sabit | Hızlı ve ucuz; çıkış başına terim sınırlı |
 
-En çok kullanılanları **PAL** ve silinebilir hali **GAL**'dir.
+Bunlar az önce bahsettiğimiz "Önce VE (AND), Sonra VEYA (OR)" mantığıyla çalışan Programlanabilir Lojik Cihazların (PLD) 3 temel çeşididir.
 
-<figure style="margin: 1.5rem auto; text-align: center;">
-  <Image
-    src={i8}
-    alt="Programlanabilir AND dizisi ve sabit OR dizisinden oluşan PAL iç yapısı"
-    quality="mid"
-    loading="lazy"
-    style="display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; border-radius: 0.5rem;"
-  />
-  <figcaption style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">PAL iç mimarisi</figcaption>
-</figure>
+**Her birinde iki katman (AND dizisi ve OR dizisi) vardır;** aralarındaki tek fark hangi katmanın fabrikada sabitlendiği ve hangisinin senin tarafından programlanabildiğidir
+
+| Özellik | **PROM** (*Programmable Read-Only Memory*) | **PLA** (*Programmable Logic Array*) | **PAL** (*Programmable Array Logic*) | **GAL** (*Generic Array Logic*) |
+| :--- | :--- | :--- | :--- | :--- |
+| **AND Dizisi (VE)** | Sabit (Tüm mintermler hazır) | Programlanabilir | Programlanabilir | Programlanabilir |
+| **OR Dizisi (VEYA)** | Programlanabilir | Programlanabilir | Sabit | Sabit |
+| **Tekrar Programlanabilirlik** | Hayır (Tek seferlik / OTP) | Modele göre (Çoğu tek seferlik) | Hayır (Tek seferlik / OTP) | Evet (EEPROM tabanlı, silinip yazılır) |
+| **Çıkış Yapısı** | Sabit | Standart | Sabit | Esnek (**OLMC** ile ayarlanabilir) |
+| **Esneklik & Maliyet** | Tablo (LUT) ve sabit veri için ideal | En esnek; ancak daha yavaş ve pahalı | Hızlı ve ucuz; çıkış başına terim sınırlı | Hızlı, tekrar kullanılabilir; prototipleme için ideal |
+
 
 ### PAL Örneği
 
@@ -374,8 +515,9 @@ En çok kullanılanları **PAL** ve silinebilir hali **GAL**'dir.
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.5rem; align-items: center; margin-block: 1.25rem;">
 <div style="margin: 0;">
 
-- **CPLD:** Birkaç PAL'in tek bir çipte birleşimi. Programlanabilir ara bağlantı matrisi (PIA) ile bloklar arası bağlantı kurulur. Elektrik kesilse de programını unutmaz; açılır açılmaz çalışır, gecikme öngörülebilir.
-- **FPGA:** Binlerce küçük bloktan (CLB) oluşur. Her CLB küçük bir ROM tablosu (LUT) ve bir flip-flop'tan meydana gelir. Blok RAM, DSP (hızlı çarpıcı), PLL (saat üretimi) gibi özel bloklar içerir. Lego parçalarından koca bir şehir kurmak gibi.
+**CPLD:** Birkaç PAL'in tek bir çipte birleşimi. Programlanabilir ara bağlantı matrisi (PIA) ile bloklar arası bağlantı kurulur. Elektrik kesilse de programını unutmaz; açılır açılmaz çalışır, gecikme öngörülebilir.
+
+**FPGA:** Binlerce küçük bloktan (CLB) oluşur. Her CLB küçük bir ROM tablosu (LUT) ve bir flip-flop'tan meydana gelir. Blok RAM, DSP (hızlı çarpıcı), PLL (saat üretimi) gibi özel bloklar içerir. Lego parçalarından koca bir şehir kurmak gibi.
 
 </div>
 <figure style="margin: 0; text-align: center;">
@@ -390,12 +532,12 @@ En çok kullanılanları **PAL** ve silinebilir hali **GAL**'dir.
 </figure>
 </div>
 
-### EK: FPGA'nın Küçük Bloğu = Küçük Bir ROM Tablosu
+### FPGA'nın Küçük Bloğu = Küçük Bir ROM Tablosu
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.5rem; align-items: center; margin-block: 1.25rem;">
 <div style="margin: 0;">
 
-Birinci dersteki fikir: ROM = doğruluk tablosu. FPGA bu küçük tablolardan binlercesini içerir. Her CLB'deki LUT (Lookup Table) aslında 8 satırlık küçük bir ROM tablosudur; tabloyu değiştirdiğinizde fonksiyon değişir.
+İlk bölümdeki fikir: ROM = doğruluk tablosu. FPGA bu küçük tablolardan binlercesini içerir. Her CLB'deki LUT (Lookup Table) aslında 8 satırlık küçük bir ROM tablosudur; tabloyu değiştirdiğinizde fonksiyon değişir.
 
 </div>
 <figure style="margin: 0; text-align: center;">
@@ -404,61 +546,8 @@ Birinci dersteki fikir: ROM = doğruluk tablosu. FPGA bu küçük tablolardan bi
     alt="FPGA içindeki programlanabilir mantık blokları ve bunları bağlayan yönlendirme ağı"
     quality="mid"
     loading="lazy"
-    style="display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; border-radius: 0.5rem;background-color: #ffffffa6;"
+    style="display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; border-radius: 0.5rem;background-color: #ffffff; padding:1rem"
   />
   <figcaption style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.8;">FPGA blok ve yönlendirme yapısı</figcaption>
 </figure>
 </div>
-
-<Aside type="tip" title="LUT Nedir?">
-  FPGA'nın temel yapı taşı olan LUT (Lookup Table), aslında 1. bölümde gördüğümüz küçük bir ROM tablosudur: giriş kombinasyonuna göre çıkış değeri bir tablodan okunur.
-</Aside>
-
-### CPLD mi, FPGA mı?
-
-| Özellik | CPLD | FPGA |
-| :--- | :--- | :--- |
-| Büyüklük | Küçük–orta | Çok büyük |
-| Elektrik kesilince | Programı unutmaz | Çoğunlukla unutur, açılışta yükler |
-| Açılış | Hemen çalışır | Yükleme için kısa bir süre gerekir |
-
----
-
-## Özet
-
-| Konu | Ne Öğrendik? |
-| :--- | :--- |
-| Hafıza | Adres = çekmece numarası, Veri = içindeki not |
-| RAM vs ROM | RAM unutur (uçucu), ROM unutmaz (kalıcı) |
-| ROM Çeşitleri | Mask ROM → PROM → EPROM → EEPROM → Flash: yeniden yazmak gittikçe kolay |
-| Silinebilir ROM | Elektron tuzağı ile çalışır; EPROM UV, EEPROM bayt bayt, Flash blok blok |
-| PLD | Hazır kapılar, bağlantıları biz seçeriz; tek çipte farklı işler |
-| PLD Ailesi | SPLD (küçük), CPLD (orta), FPGA (çok büyük) |
-| FPGA | LUT'lerden (küçük ROM tablolarından) binlercesini içerir |
-
-<Aside type="note" title="Daha Fazlası İçin">
-- T. L. Floyd — Digital Fundamentals (hafıza ve programlanabilir lojik bölümleri)
-- M. M. Mano, M. D. Ciletti — Digital Design (ROM, PLA, PAL bölümleri)
-- Veri sayfaları: Microchip 24LC256 (EEPROM), Winbond W25Q64 (Flash), Lattice GAL16V8
-</Aside>
-
-
-### Hangi Hafıza?
-
-| Durum | Hafıza |
-| :--- | :--- |
-| Fotoğraf makinesindeki fotoğrafları saklayan kart | Flash |
-| Klima kumandası kapanıp açılınca son ayarını hatırlıyor | EEPROM |
-| 1 milyon adet satılacak oyuncak için hiç değişmeyecek program | Mask ROM |
-| Bilgisayar açıkken çalışan programlar | RAM |
-| Üstünde camdan pencere olan eski bir çip | EPROM |
-
-### Doğru Mu, Yanlış Mı?
-
-| İfade | Cevap | Açıklama |
-| :--- | :--- | :--- |
-| ROM'daki bilgi elektrik kesilince silinir. | Yanlış | ROM kalıcıdır |
-| PROM bir kez yazılınca geri silinemez. | Doğru | — |
-| EPROM elektrikle silinir. | Yanlış | UV ışıkla silinir |
-| EEPROM'da tek bir bayt değiştirilebilir. | Doğru | — |
-| USB bellekte RAM vardır. | Yanlış | Flash vardır |
