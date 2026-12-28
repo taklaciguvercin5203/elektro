@@ -8,24 +8,20 @@ sidebar:
 import { Aside } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 
-import i1 from '/src/assets/12/rom_diode_matrix.png';
-import i2 from '/src/assets/12/traffic_light.jpeg';
-import i3 from '/src/assets/12/i9_eproms.jpg';
-import i4 from '/src/assets/12/i10_flash.png';
-import i5 from '/src/assets/12/i11_flash_cell.svg';
-import i6 from '/src/assets/12/i12_flash_blocks.svg';
-import i7 from '/src/assets/12/i2_logic.svg';
-import i8 from '/src/assets/12/i13_pal_architecture.jpg';
-import i9 from '/src/assets/12/i14_pal_chip.jpg';
-import i10 from '/src/assets/12/i20_gal.jpg';
-import i11 from '/src/assets/12/i21_fpga.jpg';
-import i12 from '/src/assets/12/i15_fpga_structure.svg';
-import i13 from '/src/assets/12/eeprom.png';
-import i14 from '/src/assets/12/mosfet_transistor.png';
-import i15 from '/src/assets/12/pld_handout.png';
-import i16 from '/src/assets/12/pal_scheme.svg';
-import i17 from '/src/assets/12/gal_scheme.jpg';
-
+import i1 from '/src/assets/12/rom_diode_matrix.png'; //
+import i2 from '/src/assets/12/traffic_light.jpeg'; //
+import i3 from '/src/assets/12/eproms.jpg'; //
+import i4 from '/src/assets/12/flash.png'; //
+import i5 from '/src/assets/12/flash_cell.svg'; //
+import i6 from '/src/assets/12/flash_blocks.svg'; // 
+import i7 from '/src/assets/12/logic.svg'; //
+import i8 from '/src/assets/12/pal_chip.jpg'; //
+import i9 from '/src/assets/12/gal.jpg'; //
+import i10 from '/src/assets/12/fpga.jpg'; //
+import i11 from '/src/assets/12/fpga_structure.svg'; // 
+import i12 from '/src/assets/12/eeprom.png'; //
+import i13 from '/src/assets/12/mosfet_transistor.png'; //
+import i14 from '/src/assets/12/pld_handout.png';
 
 ## Hafızan Silinirse Ne Olur?
 
@@ -226,7 +222,7 @@ Köprü oluşunca akım akar **(transistör AÇIK)**. Voltajı kesince köprü k
 </div>
 <figure style="margin: 1.5rem auto; text-align: center;">
   <Image
-    src={i14}
+    src={i13}
     alt="Normal MOSFET"
     quality="mid"
     loading="lazy"
@@ -322,7 +318,7 @@ Nerede kullanılır? Cihazların ayarları (ses seviyesi, son kanal), klimanın 
 </div>
 <figure style="margin: 0; text-align: center;">
   <Image
-    src={i13}
+    src={i12}
     alt="Kalıcı ayar saklamak için kullanılan EEPROM bellek entegresi"
     quality="mid"
     loading="lazy"
@@ -421,7 +417,7 @@ PLD çiziminde `✖` işareti bağlantı var, işaretsiz yer bağlantı yok anla
   <div style={{ margin: 0 }}>
     <figure style={{ margin: 0, textAlign: 'center' }}>
       <Image
-        src={i15}
+        src={i14}
         alt="PROM şeması önce Ve sonra Veya"
         quality="mid"
         loading="lazy"
@@ -484,7 +480,7 @@ Bunlar az önce bahsettiğimiz "Önce VE (AND), Sonra VEYA (OR)" mantığıyla �
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.5rem; align-items: start; margin-block: 1.25rem;">
 <figure style="margin: 0; text-align: center;">
   <Image
-    src={i9}
+    src={i8}
     alt="PAL mantık dizisi içeren entegre devre"
     quality="mid"
     loading="lazy"
@@ -494,7 +490,7 @@ Bunlar az önce bahsettiğimiz "Önce VE (AND), Sonra VEYA (OR)" mantığıyla �
 </figure>
 <figure style="margin: 0; text-align: center;">
   <Image
-    src={i10}
+    src={i9}
     alt="Lattice GAL16V8 programlanabilir lojik entegresi"
     quality="mid"
     loading="lazy"
@@ -522,7 +518,7 @@ Bunlar az önce bahsettiğimiz "Önce VE (AND), Sonra VEYA (OR)" mantığıyla �
 </div>
 <figure style="margin: 0; text-align: center;">
   <Image
-    src={i11}
+    src={i10}
     alt="Altera APEX 20K FPGA yongası"
     quality="mid"
     loading="lazy"
@@ -542,7 +538,7 @@ Bunlar az önce bahsettiğimiz "Önce VE (AND), Sonra VEYA (OR)" mantığıyla �
 </div>
 <figure style="margin: 0; text-align: center;">
   <Image
-    src={i12}
+    src={i11}
     alt="FPGA içindeki programlanabilir mantık blokları ve bunları bağlayan yönlendirme ağı"
     quality="mid"
     loading="lazy"
